@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LidShare Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- ================= LEFT SIDEBAR ================= -->
+
+        <aside class="left-sidebar">
+
+            <!-- BRAND -->
+
+            <div class="brand">
+
+                <span class="logo-box">Ls</span>
+
+                <span class="brand-name">
+                    LidShare
+                </span>
+
+            </div>
+
+
+            <!-- NAVIGATION -->
+
+            <nav class="nav-menu">
+
+                <a href="#"
+                   class="nav-item active"
+                   data-section="home">
+
+                    <i data-lucide="home"></i>
+
+                    <span>Home</span>
+
+                </a>
+
+
+                <a href="#"
+                   class="nav-item"
+                   data-section="shares">
+
+                    <i data-lucide="upload"></i>
+
+                    <span>Shares</span>
+
+                </a>
+
+
+                <a href="#"
+                   class="nav-item"
+                   data-section="lids">
+
+                    <i data-lucide="play"></i>
+
+                    <span>Lids</span>
+
+                </a>
+
+
+                <a href="#"
+                   class="nav-item"
+                   data-section="messages">
+
+                    <i data-lucide="message-circle"></i>
+
+                    <span>Messages</span>
+
+                </a>
+
+
+                <a href="#"
+                   class="nav-item"
+                   data-section="long-lids">
+
+                    <i data-lucide="clock"></i>
+
+                    <span>Long Lids</span>
+
+                </a>
+
+
+                <a href="#"
+                   class="nav-item"
+                   data-section="profile">
+
+                    <i data-lucide="user"></i>
+
+                    <span>Profile</span>
+
+                </a>
+
+            </nav>
+
+
+            <!-- RECENT SHARES -->
+
+            <div class="recent-shares-section">
+
+                <h3>Recent Shares</h3>
+
+
+                <div class="user-row">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=12"
+                        alt="Alex Wong"
+                        class="avatar"
+                    >
+
+                    <div class="user-info">
+
+                        <h4>Alex Wong</h4>
+
+                        <p>
+                            12m left · 👁️ 1.2k
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="user-row">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=32"
+                        alt="Maya Lin"
+                        class="avatar"
+                    >
+
+                    <div class="user-info">
+
+                        <h4>Maya Lin</h4>
+
+                        <p>
+                            2h left · 👁️ 840
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="user-row">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=15"
+                        alt="Jordan Bell"
+                        class="avatar"
+                    >
+
+                    <div class="user-info">
+
+                        <h4>Jordan Bell</h4>
+
+                        <p>
+                            18h left · 👁️ 450
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ================= MAIN FEED ================= -->
+
+        <main class="feed-container">
+
+
+            <!-- POST 1 -->
+
+            <article class="feed-card">
+
+                <div class="card-header">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=47"
+                        alt="Sarah Jenkins"
+                        class="avatar"
+                    >
+
+                    <div class="meta-info">
+
+                        <h4>
+                            Sarah Jenkins
+
+                            <span class="username">
+                                @sarah_codes
+                            </span>
+                        </h4>
+
+                        <p class="timestamp">
+                            2h ago
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <p class="post-text">
+
+                    Just built a completely stateless React
+                    render pipeline in 24 hours. The constraints
+                    make it feel like 80s arcade programming,
+                    absolute bliss! ⚡
+
+                </p>
+
+
+                <div class="media-box">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80"
+                        alt="Programming workspace"
+                        class="post-img"
+                    >
+
+                </div>
+
+
+                <div class="card-actions">
+
+                    <button
+                        class="action-btn action-like"
+                    >
+
+                        <i data-lucide="heart"></i>
+
+                        <span class="count">
+                            2.4k
+                        </span>
+
+                    </button>
+
+
+                    <button class="action-btn">
+
+                        <i data-lucide="message-square"></i>
+
+                        184
+
+                    </button>
+
+
+                    <button class="action-btn">
+
+                        <i data-lucide="share-2"></i>
+
+                        45
+
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- POST 2 -->
+
+            <article class="feed-card">
+
+                <div class="card-header">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=11"
+                        alt="Devon Cooper"
+                        class="avatar"
+                    >
+
+                    <div class="meta-info">
+
+                        <h4>
+
+                            Devon Cooper
+
+                            <span class="username">
+                                @devon_films
+                            </span>
+
+                        </h4>
+
+                        <p class="timestamp">
+                            4h ago
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <p class="post-text">
+
+                    Spent a week chasing the perfect dawn
+                    light in the Alps. Here is a compilation
+                    of our first-look drone shots. Let me know
+                    what you think!
+
+                </p>
+
+
+                <div class="media-box">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80"
+                        alt="Alps landscape"
+                        class="post-img"
+                    >
+
+                </div>
+
+
+                <div class="card-actions">
+
+                    <button
+                        class="action-btn action-like"
+                    >
+
+                        <i data-lucide="heart"></i>
+
+                        <span class="count">
+                            1.8k
+                        </span>
+
+                    </button>
+
+
+                    <button class="action-btn">
+
+                        <i data-lucide="message-square"></i>
+
+                        92
+
+                    </button>
+
+
+                    <button class="action-btn">
+
+                        <i data-lucide="share-2"></i>
+
+                        12
+
+                    </button>
+
+                </div>
+
+            </article>
+
+        </main>
+
+
+        <!-- ================= RIGHT SIDEBAR ================= -->
+
+        <aside class="right-sidebar">
+
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <i
+                    data-lucide="search"
+                    class="search-icon"
+                ></i>
+
+                <input
+                    type="text"
+                    id="sidebarSearch"
+                    placeholder="Search LidShare..."
+                >
+
+            </div>
+
+
+            <!-- MESSAGES -->
+
+            <div class="panel widget-panel">
+
+                <div class="panel-header">
+
+                    <h3>
+                        Messages
+                    </h3>
+
+                    <i
+                        data-lucide="edit-3"
+                        class="edit-icon"
+                    ></i>
+
+                </div>
+
+
+                <div class="message-item">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=12"
+                        alt="Alex Wong"
+                        class="avatar mini-avatar"
+                    >
+
+                    <div class="msg-content">
+
+                        <h5>
+                            Alex Wong
+                        </h5>
+
+                        <p>
+                            Are you coming to the hackathon tonight?
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="message-item">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=32"
+                        alt="Maya Lin"
+                        class="avatar mini-avatar"
+                    >
+
+                    <div class="msg-content">
+
+                        <h5>
+                            Maya Lin
+                        </h5>
+
+                        <p>
+                            Thanks for the feedback on my layout!
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TRENDING -->
+
+            <div class="panel widget-panel">
+
+                <h3>
+                    Trending Now
+                </h3>
+
+
+                <div class="trend-item">
+
+                    <p class="trend-tag">
+                        #UiBuild2026
+                    </p>
+
+                    <span class="trend-meta">
+                        React Render Engine · 24.1k Lids
+                    </span>
+
+                </div>
+
+
+                <div class="trend-item">
+
+                    <p class="trend-tag">
+                        #Cyberpunk2026
+                    </p>
+
+                    <span class="trend-meta">
+                        Neon Street Photography · 18.3k Lids
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEED TABS -->
+
+            <div class="bottom-tabs">
+
+                <button
+                    class="tab-btn active"
+                    data-tab="for-you"
+                >
+                    For You
+                </button>
+
+                <button
+                    class="tab-btn"
+                    data-tab="following"
+                >
+                    Following
+                </button>
+
+                <button
+                    class="tab-btn"
+                    data-tab="trending"
+                >
+                    Trending
+                </button>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+
+    <!-- LidShare JavaScript -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
