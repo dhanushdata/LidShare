@@ -1,168 +1,1262 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>LidShare - Log In</title>
-    <!-- Tailwind CSS CDN for modern utility classes -->
-    <script src="https://cdn.tailwindcss.com"></script>
+
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-        
+
+        /* =========================================
+           RESET
+        ========================================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        html,
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #fcfdfe;
+            width: 100%;
+            min-height: 100%;
         }
 
-        .gradient-btn {
-            background: linear-gradient(135deg, #4461f2 0%, #7e52ff 100%);
-            transition: all 0.3s ease;
+
+        body {
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Helvetica,
+                Arial,
+                sans-serif;
+
+            background: #08090d;
+            color: #ffffff;
         }
 
-        .gradient-btn:hover {
-            opacity: 0.95;
+
+        /* =========================================
+           MAIN PAGE
+        ========================================= */
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+
+        /* =========================================
+           LEFT BRANDING SIDE
+        ========================================= */
+
+        .brand-side {
+            width: 55%;
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+
+            padding: 70px 8%;
+
+            position: relative;
+            overflow: hidden;
+
+            background:
+                radial-gradient(
+                    circle at 20% 30%,
+                    rgba(124, 92, 255, 0.16),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 80% 75%,
+                    rgba(75, 100, 255, 0.08),
+                    transparent 30%
+                ),
+                #08090d;
+        }
+
+
+        .brand-content {
+            width: 100%;
+            max-width: 650px;
+
+            position: relative;
+            z-index: 2;
+        }
+
+
+        /* =========================================
+           REAL LIDSHARE LOGO
+        ========================================= */
+
+        .brand-logo {
+            width: 82px;
+            height: 82px;
+
+            object-fit: contain;
+
+            display: block;
+
+            margin-bottom: 30px;
+        }
+
+
+        /* =========================================
+           BRAND NAME
+        ========================================= */
+
+        .brand-name {
+            font-size: clamp(52px, 6vw, 82px);
+
+            font-weight: 800;
+
+            letter-spacing: -4px;
+
+            line-height: 0.95;
+
+            margin-bottom: 25px;
+        }
+
+
+        /* =========================================
+           TAGLINE
+        ========================================= */
+
+        .brand-tagline {
+            font-size: clamp(21px, 2.2vw, 29px);
+
+            line-height: 1.35;
+
+            font-weight: 600;
+
+            color: #ffffff;
+
+            max-width: 600px;
+
+            margin-bottom: 22px;
+        }
+
+
+        /* =========================================
+           DESCRIPTION
+        ========================================= */
+
+        .brand-description {
+            color: #9697a3;
+
+            font-size: 15px;
+
+            line-height: 1.75;
+
+            max-width: 610px;
+
+            margin-bottom: 38px;
+        }
+
+
+        .brand-description strong {
+            color: #d5d5dc;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================================
+           FEATURES
+        ========================================= */
+
+        .brand-features {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 12px;
+        }
+
+
+        .feature {
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            padding: 10px 14px;
+
+            border: 1px solid #272831;
+
+            border-radius: 9px;
+
+            background: rgba(255, 255, 255, 0.025);
+
+            color: #b6b7c1;
+
+            font-size: 13px;
+
+            font-weight: 500;
+        }
+
+
+        .feature-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #7c5cff;
+        }
+
+
+        /* =========================================
+           RIGHT LOGIN SIDE
+        ========================================= */
+
+        .login-side {
+            width: 45%;
+            min-height: 100vh;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 50px;
+
+            background: #101116;
+
+            border-left: 1px solid #24252d;
+        }
+
+
+        .login-wrapper {
+            width: 100%;
+
+            max-width: 460px;
+        }
+
+
+        /* =========================================
+           LOGIN HEADER
+        ========================================= */
+
+        .login-header {
+            margin-bottom: 34px;
+        }
+
+
+        .login-header h1 {
+            font-size: 34px;
+
+            font-weight: 700;
+
+            letter-spacing: -1px;
+
+            margin-bottom: 9px;
+        }
+
+
+        .login-header p {
+            color: #8f909c;
+
+            font-size: 15px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =========================================
+           FORM
+        ========================================= */
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+
+        .form-group label {
+            display: block;
+
+            margin-bottom: 9px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #e8e8ed;
+        }
+
+
+        .input-wrapper {
+            position: relative;
+        }
+
+
+        .input-wrapper input {
+            width: 100%;
+
+            height: 54px;
+
+            padding: 0 48px 0 16px;
+
+            border: 1px solid #2b2c35;
+
+            border-radius: 10px;
+
+            outline: none;
+
+            background: #18191f;
+
+            color: #ffffff;
+
+            font-size: 15px;
+
+            transition:
+                border-color 0.2s,
+                background 0.2s,
+                box-shadow 0.2s;
+        }
+
+
+        .input-wrapper input::placeholder {
+            color: #62636d;
+        }
+
+
+        .input-wrapper input:hover {
+            border-color: #3a3b46;
+        }
+
+
+        .input-wrapper input:focus {
+            border-color: #7c5cff;
+
+            background: #1b1c23;
+
+            box-shadow:
+                0 0 0 3px rgba(124, 92, 255, 0.12);
+        }
+
+
+        /* =========================================
+           PASSWORD SHOW / HIDE
+        ========================================= */
+
+        .toggle-password {
+            position: absolute;
+
+            right: 15px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            border: none;
+
+            background: transparent;
+
+            color: #8e8f9a;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+
+        .toggle-password:hover {
+            color: #ffffff;
+        }
+
+
+        /* =========================================
+           FORGOT PASSWORD
+        ========================================= */
+
+        .forgot-password {
+            text-align: right;
+
+            margin-top: 10px;
+        }
+
+
+        .forgot-password a {
+            color: #927aff;
+
+            text-decoration: none;
+
+            font-size: 13px;
+        }
+
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================================
+           LOGIN BUTTON
+        ========================================= */
+
+        .btn-login {
+            width: 100%;
+
+            height: 54px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: #7c5cff;
+
+            color: #ffffff;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s,
+                transform 0.2s;
+        }
+
+
+        .btn-login:hover {
+            background: #6d4df0;
+
             transform: translateY(-1px);
-            box-shadow: 0 10px 20px -5px rgba(68, 97, 242, 0.4);
         }
 
-        .gradient-icon {
-            background: linear-gradient(135deg, #0099ff 0%, #7f00ff 100%);
+
+        .btn-login:active {
+            transform: translateY(0);
         }
 
-        .glass-card {
-            background: #ffffff;
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.03);
+
+        /* =========================================
+           ERROR MESSAGE
+        ========================================= */
+
+        .error-message {
+            display: none;
+
+            margin-top: 12px;
+
+            padding: 11px 13px;
+
+            border-radius: 8px;
+
+            background: rgba(255, 80, 80, 0.08);
+
+            border: 1px solid rgba(255, 80, 80, 0.2);
+
+            color: #ff8585;
+
+            font-size: 13px;
+
+            line-height: 1.4;
         }
+
+
+        /* =========================================
+           DIVIDER
+        ========================================= */
+
+        .divider {
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin: 30px 0 20px;
+
+            color: #70717c;
+
+            font-size: 13px;
+        }
+
+
+        .divider::before,
+        .divider::after {
+            content: "";
+
+            flex: 1;
+
+            height: 1px;
+
+            background: #292a32;
+        }
+
+
+        /* =========================================
+           SOCIAL LOGIN
+        ========================================= */
+
+        .social-auth {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 12px;
+        }
+
+
+        .social-button {
+            height: 52px;
+
+            border: 1px solid #2c2d36;
+
+            border-radius: 10px;
+
+            background: #18191f;
+
+            color: #ffffff;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s,
+                border-color 0.2s,
+                transform 0.2s;
+        }
+
+
+        .social-button:hover {
+            background: #202129;
+
+            border-color: #41424d;
+
+            transform: translateY(-1px);
+        }
+
+
+        .social-button:active {
+            transform: translateY(0);
+        }
+
+
+        /* =========================================
+           OFFICIAL BRAND ICONS
+        ========================================= */
+
+        .social-icon {
+            width: 20px;
+            height: 20px;
+
+            display: block;
+
+            object-fit: contain;
+        }
+
+
+        .apple-icon {
+            width: 21px;
+            height: 21px;
+        }
+
+
+        /* =========================================
+           SIGN UP
+        ========================================= */
+
+        .signup {
+            text-align: center;
+
+            margin-top: 30px;
+
+            color: #858691;
+
+            font-size: 14px;
+        }
+
+
+        .signup a {
+            color: #927aff;
+
+            font-weight: 600;
+
+            text-decoration: none;
+
+            margin-left: 4px;
+        }
+
+
+        .signup a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .login-footer {
+            margin-top: 45px;
+
+            text-align: center;
+
+            color: #555660;
+
+            font-size: 12px;
+
+            line-height: 1.5;
+        }
+
+
+        /* =========================================
+           TABLET
+        ========================================= */
+
+        @media (max-width: 1000px) {
+
+            .brand-side {
+                width: 50%;
+
+                padding: 50px;
+            }
+
+
+            .login-side {
+                width: 50%;
+
+                padding: 35px;
+            }
+
+
+            .brand-name {
+                font-size: 55px;
+            }
+
+
+            .brand-tagline {
+                font-size: 20px;
+            }
+
+        }
+
+
+        /* =========================================
+           MOBILE
+        ========================================= */
+
+        @media (max-width: 700px) {
+
+            .page {
+                display: block;
+            }
+
+
+            .brand-side {
+                width: 100%;
+
+                min-height: auto;
+
+                padding: 50px 25px 40px;
+
+                text-align: center;
+            }
+
+
+            .brand-content {
+                max-width: 600px;
+            }
+
+
+            .brand-logo {
+                width: 70px;
+                height: 70px;
+
+                margin-left: auto;
+                margin-right: auto;
+
+                margin-bottom: 22px;
+            }
+
+
+            .brand-name {
+                font-size: 48px;
+
+                letter-spacing: -2px;
+            }
+
+
+            .brand-tagline {
+                font-size: 19px;
+
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+
+            .brand-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+
+            .brand-features {
+                justify-content: center;
+            }
+
+
+            .login-side {
+                width: 100%;
+
+                min-height: auto;
+
+                padding: 40px 25px 50px;
+
+                border-left: none;
+
+                border-top: 1px solid #24252d;
+            }
+
+        }
+
+
+        /* =========================================
+           SMALL PHONE
+        ========================================= */
+
+        @media (max-width: 420px) {
+
+            .brand-side {
+                padding: 38px 20px 32px;
+            }
+
+
+            .brand-name {
+                font-size: 42px;
+            }
+
+
+            .brand-tagline {
+                font-size: 17px;
+            }
+
+
+            .brand-features {
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+
+            .feature {
+                justify-content: center;
+            }
+
+
+            .login-side {
+                padding: 32px 20px 40px;
+            }
+
+
+            .social-auth {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
     </style>
+
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-8">
 
-    <div class="w-full max-w-[1200px] grid md:grid-cols-12 gap-8 items-center">
-        
-        <!-- Left Side: App Branding & Marketing Intro -->
-        <div class="hidden md:flex md:col-span-6 flex-col justify-center pr-8 lg:pr-16">
-            <div class="flex items-center gap-4 mb-6">
-                <div class="w-14 h-14 rounded-2xl gradient-icon flex items-center justify-center shadow-lg shadow-blue-500/20">
-                    <span class="text-white font-bold text-2xl tracking-tighter">Ls</span>
-                </div>
-                <h1 class="text-4xl font-bold text-[#111827] tracking-tight">LidShare</h1>
-            </div>
-            <h2 class="text-5xl font-extrabold text-[#111827] leading-[1.15] mb-6 tracking-tight">
-                The smart way to share your <span class="text-[#4461f2]">journey</span>.
-            </h2>
-            <p class="text-gray-500 text-lg leading-relaxed mb-8">
-                Connect with friends, publish temporary <strong class="text-gray-800 font-semibold">Shares</strong> that last 24 hours, showcase short-form <strong class="text-gray-800 font-semibold">Lids</strong>, or build deep stories using <strong class="text-gray-800 font-semibold">Long Lids</strong>. All in one seamless experience.
-            </p>
-            <div class="flex items-center gap-6 text-sm font-medium text-gray-400">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-green-500"></span> Python Powered
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-blue-500"></span> Video Optimization
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-purple-500"></span> Secure Encryption
-                </div>
-            </div>
-        </div>
 
-        <!-- Right Side: Centered Mobile-Inspired Login Card Box -->
-        <div class="col-span-12 md:col-span-6 flex justify-center md:justify-end">
-            <div class="w-full max-w-[440px] glass-card rounded-[32px] p-8 sm:p-10">
-                
-                <!-- Mobile App Top Bar Simulation for Consistent Flow -->
-                <div class="flex flex-col items-center text-center mb-8">
-                    <div class="w-16 h-16 rounded-2xl gradient-icon flex items-center justify-center shadow-lg shadow-blue-500/20 mb-4 md:hidden">
-                        <span class="text-white font-bold text-2xl tracking-tighter">Ls</span>
+<body>
+
+
+    <div class="page">
+
+
+        <!-- =====================================
+             LEFT SIDE — LIDSHARE BRANDING
+        ====================================== -->
+
+        <section class="brand-side">
+
+            <div class="brand-content">
+
+
+                <!-- YOUR ACTUAL LIDSHARE LOGO -->
+
+                <img
+                    class="brand-logo"
+                    src="../branding/lidshare-app-icon.svg"
+                    alt="LidShare Logo"
+                >
+
+
+                <!-- BRAND NAME -->
+
+                <h2 class="brand-name">
+                    LidShare
+                </h2>
+
+
+                <!-- TAGLINE -->
+
+                <p class="brand-tagline">
+                    The smart way to share your journey.
+                </p>
+
+
+                <!-- DESCRIPTION -->
+
+                <p class="brand-description">
+
+                    Connect with friends, publish temporary
+                    <strong>Shares</strong> that last 24 hours,
+                    showcase short-form <strong>Lids</strong>,
+                    or build deep stories using
+                    <strong>Long Lids</strong>.
+                    All in one seamless experience.
+
+                </p>
+
+
+                <!-- FEATURES -->
+
+                <div class="brand-features">
+
+
+                    <div class="feature">
+
+                        <span class="feature-dot"></span>
+
+                        <span>
+                            Python Powered
+                        </span>
+
                     </div>
-                    <h3 class="text-3xl font-bold text-[#1f2937] tracking-tight mb-1">LidShare</h3>
-                    <p class="text-gray-400 text-sm font-medium">The smart way to share your journey</p>
+
+
+                    <div class="feature">
+
+                        <span class="feature-dot"></span>
+
+                        <span>
+                            Video Optimization
+                        </span>
+
+                    </div>
+
+
+                    <div class="feature">
+
+                        <span class="feature-dot"></span>
+
+                        <span>
+                            Secure Encryption
+                        </span>
+
+                    </div>
+
+
                 </div>
 
-                <!-- Main Authorization Interactive Form -->
-                <form action="/login" method="POST" class="space-y-5">
-                    
-                    <!-- Email Input Container -->
-                    <div class="space-y-2">
-                        <label for="email" class="text-[14px] font-semibold text-gray-500 tracking-wide block">Email Address</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                            </span>
-                            <input type="email" id="email" name="email" required placeholder="alex@example.com" 
-                                class="w-full pl-12 pr-4 py-3.5 bg-[#f9fafb] border border-gray-200/80 rounded-2xl text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all text-sm font-medium">
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             RIGHT SIDE — LOGIN
+        ====================================== -->
+
+        <section class="login-side">
+
+            <div class="login-wrapper">
+
+
+                <!-- LOGIN HEADER -->
+
+                <div class="login-header">
+
+                    <h1>
+                        Welcome back
+                    </h1>
+
+                    <p>
+                        Log in to continue to your LidShare account.
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form id="loginForm">
+
+
+                    <!-- EMAIL / USERNAME -->
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email or Username
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="text"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email or username"
+                                autocomplete="username"
+                                required
+                            >
+
                         </div>
+
                     </div>
 
-                    <!-- Password Input Container -->
-                    <div class="space-y-2">
-                        <label for="password" class="text-[14px] font-semibold text-gray-500 tracking-wide block">Password</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                                </svg>
-                            </span>
-                            <input type="password" id="password" name="password" required placeholder="••••••••••••" 
-                                class="w-full pl-12 pr-12 py-3.5 bg-[#f9fafb] border border-gray-200/80 rounded-2xl text-gray-800 placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all text-sm font-medium">
-                            <button type="button" class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-gray-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+
+                        <div class="input-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                            >
+                                Show
                             </button>
+
                         </div>
+
+
+                        <!-- FORGOT PASSWORD -->
+
+                        <div class="forgot-password">
+
+                            <a href="#">
+                                Forgot password?
+                            </a>
+
+                        </div>
+
                     </div>
 
-                    <!-- Forget Link Direction -->
-                    <div class="text-right">
-                        <a href="#" class="text-xs font-bold text-blue-600 hover:underline tracking-wide">Forgot Password?</a>
-                    </div>
 
-                    <!-- Master Gradient Action Trigger Button -->
-                    <button type="submit" class="w-full py-4 text-white text-base font-bold rounded-2xl gradient-btn tracking-wide shadow-lg shadow-blue-500/10 mt-2">
+                    <!-- LOGIN BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="btn-login"
+                    >
                         Log In
                     </button>
+
+
+                    <!-- ERROR MESSAGE -->
+
+                    <div
+                        class="error-message"
+                        id="errorMessage"
+                    >
+                        Please enter your email/username and password.
+                    </div>
+
                 </form>
 
-                <!-- Custom Split Line Divider Element -->
-                <div class="relative flex py-5 items-center my-2">
-                    <div class="flex-grow border-t border-gray-200/70"></div>
-                    <span class="flex-shrink mx-4 text-xs font-semibold text-gray-400 tracking-wider uppercase">or continue with</span>
-                    <div class="flex-grow border-t border-gray-200/70"></div>
+
+                <!-- DIVIDER -->
+
+                <div class="divider">
+
+                    <span>
+                        or continue with
+                    </span>
+
                 </div>
 
-                <!-- Modular OAuth Layout Option Grid -->
-                <div class="grid grid-cols-2 gap-4">
-                    <button type="button" class="flex items-center justify-center gap-2.5 py-3 border border-gray-200/80 rounded-2xl hover:bg-gray-50 transition-colors text-sm font-bold text-gray-700">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.85z" fill="#FBBC05"/>
-                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                        </svg>
-                        Google
+
+                <!-- SOCIAL LOGIN -->
+
+                <div class="social-auth">
+
+
+                    <!-- GOOGLE -->
+
+                    <button
+                        type="button"
+                        class="social-button"
+                        id="googleLogin"
+                        aria-label="Continue with Google"
+                    >
+
+                        <img
+                            class="social-icon"
+                            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                            alt="Google"
+                        >
+
+                        <span>
+                            Google
+                        </span>
+
                     </button>
-                    <button type="button" class="flex items-center justify-center gap-2 py-3 border border-gray-200/80 rounded-2xl hover:bg-gray-50 transition-colors text-sm font-bold text-gray-700">
-                        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.22.67-2.94 1.5-.64.74-1.2 1.88-1.05 3 .12.01 2.34-.63 3-1.44z"/>
-                        </svg>
-                        Apple
+
+
+                    <!-- APPLE -->
+
+                    <button
+                        type="button"
+                        class="social-button"
+                        id="appleLogin"
+                        aria-label="Continue with Apple"
+                    >
+
+                        <img
+                            class="social-icon apple-icon"
+                            src="https://cdn.simpleicons.org/apple/ffffff"
+                            alt="Apple"
+                        >
+
+                        <span>
+                            Apple
+                        </span>
+
                     </button>
+
+
                 </div>
 
-                <!-- Registration Anchor Route Details -->
-                <div class="mt-8 text-center text-xs font-semibold text-gray-400 tracking-wide">
-                    Don't have an account? <a href="#" class="text-blue-600 hover:underline font-bold">Sign Up</a>
+
+                <!-- SIGN UP -->
+
+                <div class="signup">
+
+                    Don't have an account?
+
+                    <a href="#">
+                        Sign Up
+                    </a>
+
                 </div>
+
+
+                <!-- FOOTER -->
+
+                <div class="login-footer">
+
+                    By continuing, you agree to LidShare's
+                    Terms of Service and Privacy Policy.
+
+                </div>
+
 
             </div>
-        </div>
+
+        </section>
 
     </div>
 
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script>
+
+
+        /* =========================================
+           PASSWORD SHOW / HIDE
+        ========================================= */
+
+        const passwordInput =
+            document.getElementById("password");
+
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+
+        togglePassword.addEventListener(
+            "click",
+            function () {
+
+                if (passwordInput.type === "password") {
+
+                    passwordInput.type = "text";
+
+                    togglePassword.textContent = "Hide";
+
+                }
+
+                else {
+
+                    passwordInput.type = "password";
+
+                    togglePassword.textContent = "Show";
+
+                }
+
+            }
+        );
+
+
+        /* =========================================
+           LOGIN FORM VALIDATION
+        ========================================= */
+
+        const loginForm =
+            document.getElementById("loginForm");
+
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+
+        loginForm.addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+
+                const email =
+                    document
+                        .getElementById("email")
+                        .value
+                        .trim();
+
+
+                const password =
+                    document
+                        .getElementById("password")
+                        .value
+                        .trim();
+
+
+                if (
+                    email === "" ||
+                    password === ""
+                ) {
+
+                    errorMessage.style.display = "block";
+
+                    return;
+                }
+
+
+                errorMessage.style.display = "none";
+
+
+                /*
+                    FRONTEND DEMO ONLY
+
+                    Later:
+
+                    Login Page
+                         ↓
+                    JavaScript
+                         ↓
+                    Django Backend
+                         ↓
+                    Authentication
+                         ↓
+                    Database
+                */
+
+
+                alert("Login form submitted!");
+
+            }
+        );
+
+
+        /* =========================================
+           GOOGLE BUTTON
+        ========================================= */
+
+        const googleLogin =
+            document.getElementById("googleLogin");
+
+
+        googleLogin.addEventListener(
+            "click",
+            function () {
+
+                alert(
+                    "Google authentication will be connected later."
+                );
+
+            }
+        );
+
+
+        /* =========================================
+           APPLE BUTTON
+        ========================================= */
+
+        const appleLogin =
+            document.getElementById("appleLogin");
+
+
+        appleLogin.addEventListener(
+            "click",
+            function () {
+
+                alert(
+                    "Apple authentication will be connected later."
+                );
+
+            }
+        );
+
+
+    </script>
+
+
 </body>
+
 </html>

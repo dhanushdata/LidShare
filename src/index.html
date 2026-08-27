@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>LidShare Dashboard</title>
 
@@ -10,21 +16,35 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
 </head>
+
 
 <body>
 
+
     <div class="dashboard-container">
 
-        <!-- ================= LEFT SIDEBAR ================= -->
 
-        <aside class="left-sidebar">
+        <!-- =========================================
+             LEFT SIDEBAR
+        ========================================== -->
+
+        <aside
+            class="left-sidebar"
+            aria-label="Main navigation"
+        >
+
 
             <!-- BRAND -->
 
             <div class="brand">
 
-                <span class="logo-box">Ls</span>
+                <img
+                    src="../branding/lidshare-app-icon.svg"
+                    alt="LidShare"
+                    class="logo-box"
+                >
 
                 <span class="brand-name">
                     LidShare
@@ -37,79 +57,177 @@
 
             <nav class="nav-menu">
 
-                <a href="#"
-                   class="nav-item active"
-                   data-section="home">
+
+                <a
+                    href="#"
+                    class="nav-item active"
+                    data-section="home"
+                    aria-label="Home"
+                    aria-current="page"
+                >
 
                     <i data-lucide="home"></i>
 
-                    <span>Home</span>
+                    <span>
+                        Home
+                    </span>
 
                 </a>
 
 
-                <a href="#"
-                   class="nav-item"
-                   data-section="shares">
+                <a
+                    href="#"
+                    class="nav-item"
+                    data-section="shares"
+                    aria-label="Shares"
+                >
 
                     <i data-lucide="upload"></i>
 
-                    <span>Shares</span>
+                    <span>
+                        Shares
+                    </span>
 
                 </a>
 
 
-                <a href="#"
-                   class="nav-item"
-                   data-section="lids">
+                <a
+                    href="#"
+                    class="nav-item"
+                    data-section="lids"
+                    aria-label="Lids"
+                >
 
                     <i data-lucide="play"></i>
 
-                    <span>Lids</span>
+                    <span>
+                        Lids
+                    </span>
 
                 </a>
 
 
-                <a href="#"
-                   class="nav-item"
-                   data-section="messages">
+                <a
+                    href="#"
+                    class="nav-item"
+                    data-section="messages"
+                    aria-label="Messages"
+                >
 
                     <i data-lucide="message-circle"></i>
 
-                    <span>Messages</span>
+                    <span>
+                        Messages
+                    </span>
 
                 </a>
 
 
-                <a href="#"
-                   class="nav-item"
-                   data-section="long-lids">
+                <a
+                    href="#"
+                    class="nav-item"
+                    data-section="long-lids"
+                    aria-label="Long Lids"
+                >
 
                     <i data-lucide="clock"></i>
 
-                    <span>Long Lids</span>
+                    <span>
+                        Long Lids
+                    </span>
 
                 </a>
 
 
-                <a href="#"
-                   class="nav-item"
-                   data-section="profile">
+                <a
+                    href="#"
+                    class="nav-item"
+                    data-section="profile"
+                    aria-label="Profile"
+                >
 
                     <i data-lucide="user"></i>
 
-                    <span>Profile</span>
+                    <span>
+                        Profile
+                    </span>
 
                 </a>
 
+
             </nav>
+
+
+            <!-- CONTENT TYPES -->
+
+            <div class="recent-shares-section">
+
+                <h3>
+                    LidShare
+                </h3>
+
+
+                <div class="user-row">
+
+                    <div class="user-info">
+
+                        <h4>
+                            Shares
+                        </h4>
+
+                        <p>
+                            Temporary posts · 24 hours
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="user-row">
+
+                    <div class="user-info">
+
+                        <h4>
+                            Lids
+                        </h4>
+
+                        <p>
+                            Short-form videos
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="user-row">
+
+                    <div class="user-info">
+
+                        <h4>
+                            Long Lids
+                        </h4>
+
+                        <p>
+                            Long-form stories & videos
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
 
 
             <!-- RECENT SHARES -->
 
             <div class="recent-shares-section">
 
-                <h3>Recent Shares</h3>
+                <h3>
+                    Recent Shares
+                </h3>
 
 
                 <div class="user-row">
@@ -122,7 +240,9 @@
 
                     <div class="user-info">
 
-                        <h4>Alex Wong</h4>
+                        <h4>
+                            Alex Wong
+                        </h4>
 
                         <p>
                             12m left · 👁️ 1.2k
@@ -143,7 +263,9 @@
 
                     <div class="user-info">
 
-                        <h4>Maya Lin</h4>
+                        <h4>
+                            Maya Lin
+                        </h4>
 
                         <p>
                             2h left · 👁️ 840
@@ -164,7 +286,9 @@
 
                     <div class="user-info">
 
-                        <h4>Jordan Bell</h4>
+                        <h4>
+                            Jordan Bell
+                        </h4>
 
                         <p>
                             18h left · 👁️ 450
@@ -174,19 +298,27 @@
 
                 </div>
 
+
             </div>
 
         </aside>
 
 
-        <!-- ================= MAIN FEED ================= -->
 
-        <main class="feed-container">
+        <!-- =========================================
+             MAIN FEED
+        ========================================== -->
+
+        <main
+            class="feed-container"
+            id="homeFeed"
+        >
 
 
             <!-- POST 1 -->
 
             <article class="feed-card">
+
 
                 <div class="card-header">
 
@@ -196,15 +328,19 @@
                         class="avatar"
                     >
 
+
                     <div class="meta-info">
 
                         <h4>
+
                             Sarah Jenkins
 
                             <span class="username">
                                 @sarah_codes
                             </span>
+
                         </h4>
+
 
                         <p class="timestamp">
                             2h ago
@@ -238,8 +374,11 @@
 
                 <div class="card-actions">
 
+
                     <button
+                        type="button"
                         class="action-btn action-like"
+                        aria-label="Like Sarah Jenkins's post"
                     >
 
                         <i data-lucide="heart"></i>
@@ -251,31 +390,46 @@
                     </button>
 
 
-                    <button class="action-btn">
+                    <button
+                        type="button"
+                        class="action-btn"
+                        aria-label="Comment on Sarah Jenkins's post"
+                    >
 
                         <i data-lucide="message-square"></i>
 
-                        184
+                        <span>
+                            184
+                        </span>
 
                     </button>
 
 
-                    <button class="action-btn">
+                    <button
+                        type="button"
+                        class="action-btn"
+                        aria-label="Share Sarah Jenkins's post"
+                    >
 
                         <i data-lucide="share-2"></i>
 
-                        45
+                        <span>
+                            45
+                        </span>
 
                     </button>
+
 
                 </div>
 
             </article>
 
 
+
             <!-- POST 2 -->
 
             <article class="feed-card">
+
 
                 <div class="card-header">
 
@@ -284,6 +438,7 @@
                         alt="Devon Cooper"
                         class="avatar"
                     >
+
 
                     <div class="meta-info">
 
@@ -296,6 +451,7 @@
                             </span>
 
                         </h4>
+
 
                         <p class="timestamp">
                             4h ago
@@ -329,8 +485,11 @@
 
                 <div class="card-actions">
 
+
                     <button
+                        type="button"
                         class="action-btn action-like"
+                        aria-label="Like Devon Cooper's post"
                     >
 
                         <i data-lucide="heart"></i>
@@ -342,33 +501,53 @@
                     </button>
 
 
-                    <button class="action-btn">
+                    <button
+                        type="button"
+                        class="action-btn"
+                        aria-label="Comment on Devon Cooper's post"
+                    >
 
                         <i data-lucide="message-square"></i>
 
-                        92
+                        <span>
+                            92
+                        </span>
 
                     </button>
 
 
-                    <button class="action-btn">
+                    <button
+                        type="button"
+                        class="action-btn"
+                        aria-label="Share Devon Cooper's post"
+                    >
 
                         <i data-lucide="share-2"></i>
 
-                        12
+                        <span>
+                            12
+                        </span>
 
                     </button>
+
 
                 </div>
 
             </article>
 
+
         </main>
 
 
-        <!-- ================= RIGHT SIDEBAR ================= -->
 
-        <aside class="right-sidebar">
+        <!-- =========================================
+             RIGHT SIDEBAR
+        ========================================== -->
+
+        <aside
+            class="right-sidebar"
+            aria-label="Sidebar"
+        >
 
 
             <!-- SEARCH -->
@@ -378,20 +557,25 @@
                 <i
                     data-lucide="search"
                     class="search-icon"
+                    aria-hidden="true"
                 ></i>
 
+
                 <input
-                    type="text"
+                    type="search"
                     id="sidebarSearch"
                     placeholder="Search LidShare..."
+                    aria-label="Search LidShare"
                 >
 
             </div>
 
 
+
             <!-- MESSAGES -->
 
             <div class="panel widget-panel">
+
 
                 <div class="panel-header">
 
@@ -399,10 +583,19 @@
                         Messages
                     </h3>
 
-                    <i
-                        data-lucide="edit-3"
+
+                    <button
+                        type="button"
                         class="edit-icon"
-                    ></i>
+                        aria-label="Compose a new message"
+                    >
+
+                        <i
+                            data-lucide="edit-3"
+                            aria-hidden="true"
+                        ></i>
+
+                    </button>
 
                 </div>
 
@@ -414,6 +607,7 @@
                         alt="Alex Wong"
                         class="avatar mini-avatar"
                     >
+
 
                     <div class="msg-content">
 
@@ -438,6 +632,7 @@
                         class="avatar mini-avatar"
                     >
 
+
                     <div class="msg-content">
 
                         <h5>
@@ -452,12 +647,15 @@
 
                 </div>
 
+
             </div>
+
 
 
             <!-- TRENDING -->
 
             <div class="panel widget-panel">
+
 
                 <h3>
                     Trending Now
@@ -489,7 +687,9 @@
 
                 </div>
 
+
             </div>
+
 
 
             <!-- FEED TABS -->
@@ -497,36 +697,150 @@
             <div class="bottom-tabs">
 
                 <button
+                    type="button"
                     class="tab-btn active"
                     data-tab="for-you"
+                    aria-label="Show posts recommended for you"
                 >
                     For You
                 </button>
 
+
                 <button
+                    type="button"
                     class="tab-btn"
                     data-tab="following"
+                    aria-label="Show posts from people you follow"
                 >
                     Following
                 </button>
 
+
                 <button
+                    type="button"
                     class="tab-btn"
                     data-tab="trending"
+                    aria-label="Show trending posts"
                 >
                     Trending
                 </button>
 
             </div>
 
+
         </aside>
 
+
     </div>
+
+
+
+    <!-- =========================================
+         MOBILE BOTTOM NAVIGATION
+    ========================================== -->
+
+    <nav
+        class="mobile-bottom-nav"
+        aria-label="Mobile navigation"
+    >
+
+
+        <a
+            href="#"
+            class="mobile-nav-item active"
+            data-section="home"
+            aria-label="Home"
+            aria-current="page"
+        >
+
+            <i data-lucide="home"></i>
+
+            <span>
+                Home
+            </span>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="mobile-nav-item"
+            data-section="shares"
+            aria-label="Shares"
+        >
+
+            <i data-lucide="upload"></i>
+
+            <span>
+                Shares
+            </span>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="mobile-nav-item"
+            data-section="lids"
+            aria-label="Lids"
+        >
+
+            <i data-lucide="play"></i>
+
+            <span>
+                Lids
+            </span>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="mobile-nav-item"
+            data-section="messages"
+            aria-label="Messages"
+        >
+
+            <i data-lucide="message-circle"></i>
+
+            <span>
+                Messages
+            </span>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="mobile-nav-item"
+            data-section="profile"
+            aria-label="Profile"
+        >
+
+            <i data-lucide="user"></i>
+
+            <span>
+                Profile
+            </span>
+
+        </a>
+
+
+    </nav>
+
 
 
     <!-- LidShare JavaScript -->
 
     <script src="script.js"></script>
+
+
+    <!-- Initialize Lucide -->
+
+    <script>
+        lucide.createIcons();
+    </script>
+
 
 </body>
 
