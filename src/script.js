@@ -1,251 +1,935 @@
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
-    /* =====================================================
+    /* =========================================================
        LIDSHARE DASHBOARD
-       Main JavaScript
-    ===================================================== */
+       Production-oriented frontend prototype
+       ========================================================= */
 
 
-    // =====================================================
-    // LUCIDE ICONS
-    // =====================================================
+    /* =========================================================
+       DOM HELPERS
+       ========================================================= */
 
-    function refreshIcons() {
+    const $ = (selector, parent = document) =>
+        parent.querySelector(selector);
 
-        if (typeof lucide !== "undefined") {
-            lucide.createIcons();
-        }
-
-    }
-
-    refreshIcons();
+    const $$ = (selector, parent = document) =>
+        Array.from(parent.querySelectorAll(selector));
 
 
-    // =====================================================
-    // SAVE THE ORIGINAL HOME FEED
-    // =====================================================
+    /* =========================================================
+       DOM REFERENCES
+       ========================================================= */
 
-    const feed = document.querySelector(".feed-container");
+    const sidebar = $(".left-sidebar");
+    const toggleBtn = $("#sidebar-toggle");
+    const dashboardContainer = $(".dashboard-container");
+    const feed = $(".feed-container");
+    const sortDropdown = $("#sortBy");
+    const searchInput = $("#sidebarSearch");
 
-    if (!feed) {
-        console.error("LidShare feed container was not found.");
+    if (!dashboardContainer || !feed) {
+        console.error("LidShare: required dashboard elements were not found.");
         return;
     }
 
-    /*
-        IMPORTANT:
 
-        We save the original feed when the page loads.
+    /* =========================================================
+       APPLICATION STATE
+       ========================================================= */
 
-        This prevents the Home button from permanently
-        destroying the original posts.
-    */
-
-    const originalHomeFeed = feed.innerHTML;
-
-
-    // =====================================================
-    // LIKE BUTTONS
-    // =====================================================
-
-    function initializeLikeButtons() {
-
-        const likeButtons =
-            document.querySelectorAll(".action-like");
+    const state = {
+        activeSection: "home",
+        activeTab: "for-you",
+        sortBy: sortDropdown?.value || "newest",
+        sidebarMinimized: false
+    };
 
 
-        likeButtons.forEach(button => {
+    /* =========================================================
+       LUCIDE ICONS
+       ========================================================= */
 
-            /*
-                Prevent adding the same event listener
-                multiple times.
-            */
-
-            if (button.dataset.likeInitialized === "true") {
-                return;
-            }
-
-            button.dataset.likeInitialized = "true";
-
-
-            button.addEventListener("click", () => {
-
-                const countSpan =
-                    button.querySelector(".count");
-
-                if (!countSpan) {
-                    return;
-                }
-
-
-                let currentCount =
-                    parseFloat(
-                        countSpan.textContent
-                    );
-
-
-                if (Number.isNaN(currentCount)) {
-                    return;
-                }
-
-
-                const icon =
-                    button.querySelector("svg");
-
-
-                // =========================
-                // UNLIKE
-                // =========================
-
-                if (button.classList.contains("liked")) {
-
-                    button.classList.remove("liked");
-
-                    currentCount -= 0.1;
-
-
-                    /*
-                        Prevent the count from
-                        becoming negative.
-                    */
-
-                    currentCount =
-                        Math.max(currentCount, 0);
-
-
-                    countSpan.textContent =
-                        currentCount.toFixed(1) + "k";
-
-
-                    if (icon) {
-
-                        icon.setAttribute(
-                            "fill",
-                            "none"
-                        );
-
-                    }
-
-                }
-
-
-                // =========================
-                // LIKE
-                // =========================
-
-                else {
-
-                    button.classList.add("liked");
-
-                    currentCount += 0.1;
-
-
-                    countSpan.textContent =
-                        currentCount.toFixed(1) + "k";
-
-
-                    if (icon) {
-
-                        icon.setAttribute(
-                            "fill",
-                            "currentColor"
-                        );
-
-                    }
-
-                }
-
-            });
-
-        });
-
+    function refreshIcons() {
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons();
+        }
     }
 
 
-    initializeLikeButtons();
+    /* =========================================================
+       SECURITY / HTML ESCAPING
+       =========================================================
+
+       Never insert untrusted backend/user content directly
+       into innerHTML.
+
+       When Django is connected, values such as usernames,
+       post text, filenames, etc. must be treated as untrusted.
+    */
+
+    function escapeHTML(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
 
 
-    // =====================================================
-    // MESSAGE SEARCH
-    // =====================================================
+    /* =========================================================
+       MEDIA URL VALIDATION
+       =========================================================
 
-    const searchInput =
-        document.getElementById("sidebarSearch");
+       This is only a frontend safety layer.
 
+       Django must still validate uploaded files and media URLs
+       on the server.
+    */
+
+    function safeMediaURL(url) {
+        if (!url) {
+            return "";
+        }
+
+        try {
+            const parsedURL = new URL(url, window.location.origin);
+
+            const allowedProtocols = ["http:", "https:"];
+
+            if (!allowedProtocols.includes(parsedURL.protocol)) {
+                return "";
+            }
+
+            return parsedURL.href;
+        } catch {
+            return "";
+        }
+    }
+
+
+    /* =========================================================
+       NUMBER FORMATTING
+       ========================================================= */
+
+    function formatCount(value) {
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+
+        if (number >= 1000000) {
+            return `${(number / 1000000).toFixed(1)}M`;
+        }
+
+        if (number >= 1000) {
+            return `${(number / 1000).toFixed(1)}k`;
+        }
+
+        return Math.round(number).toString();
+    }
+
+
+    /* =========================================================
+       DATE / TIME HELPERS
+       ========================================================= */
+
+    function formatTime(date) {
+        const timestamp = date instanceof Date
+            ? date.getTime()
+            : new Date(date).getTime();
+
+        if (!Number.isFinite(timestamp)) {
+            return "Unknown time";
+        }
+
+        const now = Date.now();
+        const diffMs = Math.max(0, now - timestamp);
+
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+
+        if (diffMins < 1) {
+            return "just now";
+        }
+
+        if (diffMins < 60) {
+            return `${diffMins}m ago`;
+        }
+
+        if (diffHours < 24) {
+            return `${diffHours}h ago`;
+        }
+
+        if (diffDays < 7) {
+            return `${diffDays}d ago`;
+        }
+
+        return new Date(timestamp).toLocaleDateString();
+    }
+
+
+    function getShareExpiry(timestamp) {
+        const date = timestamp instanceof Date
+            ? timestamp
+            : new Date(timestamp);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Unknown";
+        }
+
+        const expiryTime =
+            date.getTime() + 24 * 60 * 60 * 1000;
+
+        const diffMs = expiryTime - Date.now();
+
+        if (diffMs <= 0) {
+            return "Expired";
+        }
+
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+
+        if (diffMins < 1) {
+            return "Expires now";
+        }
+
+        if (diffMins < 60) {
+            return `Expires in ${diffMins}m`;
+        }
+
+        if (diffHours < 24) {
+            return `Expires in ${diffHours}h`;
+        }
+
+        return "Expires in 1d";
+    }
+
+
+    /* =========================================================
+       DEMO FEED DATA
+       =========================================================
+
+       IMPORTANT:
+
+       This is temporary prototype data.
+
+       In the real LidShare application, this should eventually
+       come from Django API endpoints.
+    */
+
+    const postsData = [
+        {
+            id: 1,
+            author: "Sarah Jenkins",
+            username: "@sarah_codes",
+            avatar: "https://i.pravatar.cc/100?img=47",
+            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+            type: "share",
+            text: "Just built a completely stateless React render pipeline in 24 hours. The constraints make it feel like 80s arcade programming, absolute bliss! ⚡",
+            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80",
+            likes: 2400,
+            comments: 184,
+            shares: 45,
+            views: 12500,
+            liked: false
+        },
+        {
+            id: 2,
+            author: "Devon Cooper",
+            username: "@devon_films",
+            avatar: "https://i.pravatar.cc/100?img=11",
+            timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
+            type: "lid",
+            text: "Spent a week chasing the perfect dawn light in the Alps. Here is a compilation of our first-look drone shots. Let me know what you think!",
+            image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80",
+            likes: 1800,
+            comments: 92,
+            shares: 12,
+            views: 8900,
+            liked: false
+        },
+        {
+            id: 3,
+            author: "Alex Chen",
+            username: "@alexchen",
+            avatar: "https://i.pravatar.cc/100?img=23",
+            timestamp: new Date(Date.now() - 15 * 60 * 1000),
+            type: "share",
+            text: "Coffee tastes better when you brew it while watching the sun rise. That's science. ☕✨",
+            image: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1000&q=80",
+            likes: 890,
+            comments: 45,
+            shares: 28,
+            views: 5200,
+            liked: false
+        },
+        {
+            id: 4,
+            author: "Maya Patel",
+            username: "@mayap",
+            avatar: "https://i.pravatar.cc/100?img=32",
+            timestamp: new Date(Date.now() - 30 * 60 * 1000),
+            type: "long-lid",
+            text: "Full documentary about sustainable fashion practices in developing countries - 45 min deep dive",
+            image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1000&q=80",
+            likes: 3200,
+            comments: 156,
+            shares: 89,
+            views: 18900,
+            liked: false
+        },
+        {
+            id: 5,
+            author: "Jordan Bell",
+            username: "@jbell",
+            avatar: "https://i.pravatar.cc/100?img=15",
+            timestamp: new Date(Date.now() - 45 * 60 * 1000),
+            type: "share",
+            text: "Finally deployed that feature we've been working on for 3 months. Feels good! 🚀",
+            image: null,
+            likes: 567,
+            comments: 23,
+            shares: 8,
+            views: 3400,
+            liked: false
+        },
+        {
+            id: 6,
+            author: "Lisa Wong",
+            username: "@lisawong",
+            avatar: "https://i.pravatar.cc/100?img=44",
+            timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
+            type: "lid",
+            text: "Quick tutorial: How to master the 3-point photography lighting setup 📸",
+            image: "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?auto=format&fit=crop&w=1000&q=80",
+            likes: 1200,
+            comments: 67,
+            shares: 34,
+            views: 6800,
+            liked: false
+        }
+    ];
+
+
+    /* =========================================================
+       POST HELPERS
+       ========================================================= */
+
+    function getPostById(postId) {
+        return postsData.find(
+            post => String(post.id) === String(postId)
+        );
+    }
+
+
+    function getPostTypeLabel(type) {
+        const labels = {
+            share: "Share",
+            lid: "Lid",
+            "long-lid": "Long Lid"
+        };
+
+        return labels[type] || "Post";
+    }
+
+
+    /* =========================================================
+       POST CARD TEMPLATE
+       ========================================================= */
+
+    function createPostHTML(post) {
+        const avatarURL =
+            safeMediaURL(post.avatar) ||
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23202020'/%3E%3C/svg%3E";
+
+        const imageURL = safeMediaURL(post.image);
+
+        const escapedAuthor = escapeHTML(post.author);
+        const escapedUsername = escapeHTML(post.username);
+        const escapedText = escapeHTML(post.text);
+        const escapedType = escapeHTML(getPostTypeLabel(post.type));
+
+        const shareBadge =
+            post.type === "share"
+                ? `
+                    <div
+                        class="post-type-badge expiry-badge"
+                        title="This share expires in 24 hours"
+                        data-expiry-post-id="${post.id}"
+                    >
+                        ⏰ ${escapeHTML(getShareExpiry(post.timestamp))}
+                    </div>
+                `
+                : `
+                    <div class="post-type-badge">
+                        ${escapedType}
+                    </div>
+                `;
+
+        const mediaHTML = imageURL
+            ? `
+                <div class="media-box">
+                    <img
+                        src="${escapeHTML(imageURL)}"
+                        alt="Post media"
+                        class="post-img"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                </div>
+            `
+            : "";
+
+        return `
+            <article
+                class="feed-card ${post.type === "share" ? "share-card" : ""}"
+                data-post-id="${escapeHTML(post.id)}"
+                data-post-type="${escapeHTML(post.type)}"
+            >
+
+                <div class="card-header">
+
+                    <img
+                        src="${escapeHTML(avatarURL)}"
+                        alt="${escapedAuthor}"
+                        class="avatar"
+                        loading="lazy"
+                        decoding="async"
+                    >
+
+                    <div class="meta-info">
+
+                        <h4>
+                            ${escapedAuthor}
+                            <span class="username">
+                                ${escapedUsername}
+                            </span>
+                        </h4>
+
+                        <p class="timestamp">
+                            ${escapeHTML(formatTime(post.timestamp))}
+                        </p>
+
+                    </div>
+
+                    ${shareBadge}
+
+                </div>
+
+
+                <p class="post-text">
+                    ${escapedText}
+                </p>
+
+
+                ${mediaHTML}
+
+
+                <div class="card-actions">
+
+                    <button
+                        type="button"
+                        class="action-btn action-like ${post.liked ? "liked" : ""}"
+                        aria-label="${post.liked ? "Unlike" : "Like"} post"
+                        aria-pressed="${post.liked}"
+                        data-action="like"
+                        data-post-id="${escapeHTML(post.id)}"
+                    >
+                        <i
+                            data-lucide="heart"
+                            ${post.liked ? 'fill="currentColor"' : ""}
+                        ></i>
+
+                        <span class="count">
+                            ${escapeHTML(formatCount(post.likes))}
+                        </span>
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="action-btn action-comment"
+                        aria-label="Comment on post"
+                        data-action="comment"
+                        data-post-id="${escapeHTML(post.id)}"
+                    >
+                        <i data-lucide="message-square"></i>
+                        <span>${escapeHTML(post.comments)}</span>
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="action-btn action-share"
+                        aria-label="Share post"
+                        data-action="share"
+                        data-post-id="${escapeHTML(post.id)}"
+                    >
+                        <i data-lucide="share-2"></i>
+                        <span>${escapeHTML(post.shares)}</span>
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="action-btn action-views"
+                        aria-label="Views"
+                        title="Views"
+                    >
+                        <i data-lucide="eye"></i>
+                        <span>${escapeHTML(formatCount(post.views))}</span>
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+    }
+
+
+    /* =========================================================
+       FEED SORTING
+       ========================================================= */
+
+    function sortPosts(posts, sortBy) {
+        const sorted = [...posts];
+
+        switch (sortBy) {
+            case "trending":
+                sorted.sort((a, b) => b.likes - a.likes);
+                break;
+
+            case "most-viewed":
+                sorted.sort((a, b) => b.views - a.views);
+                break;
+
+            case "newest":
+            default:
+                sorted.sort(
+                    (a, b) =>
+                        new Date(b.timestamp) -
+                        new Date(a.timestamp)
+                );
+                break;
+        }
+
+        return sorted;
+    }
+
+
+    /* =========================================================
+       FEED RENDERING
+       ========================================================= */
+
+    function renderFeed(posts = postsData, sortBy = state.sortBy) {
+        state.sortBy = sortBy;
+
+        const sortedPosts =
+            sortPosts(posts, sortBy);
+
+        if (sortedPosts.length === 0) {
+            feed.innerHTML = `
+                <section class="section-view">
+                    <div class="empty-section">
+                        <div class="section-icon">📭</div>
+                        <h2>No posts found</h2>
+                        <p>
+                            There are no posts available
+                            for this section yet.
+                        </p>
+                    </div>
+                </section>
+            `;
+
+            refreshIcons();
+            return;
+        }
+
+        feed.innerHTML =
+            sortedPosts
+                .map(createPostHTML)
+                .join("");
+
+        refreshIcons();
+    }
+
+
+    /* =========================================================
+       FEED FILTERING
+       ========================================================= */
+
+    function filterFeed(type = "all") {
+        const filteredPosts =
+            type === "all"
+                ? postsData
+                : postsData.filter(
+                    post => post.type === type
+                );
+
+        renderFeed(
+            filteredPosts,
+            sortDropdown?.value || "newest"
+        );
+    }
+
+
+    /* =========================================================
+       SIDEBAR
+       ========================================================= */
+
+    function updateGridLayout() {
+        if (!sidebar || !dashboardContainer) {
+            return;
+        }
+
+        const isMinimized = sidebar.classList.contains("minimized");
+
+        dashboardContainer.classList.toggle(
+            "sidebar-minimized",
+            isMinimized
+        );
+
+        if (toggleBtn) {
+            toggleBtn.setAttribute("aria-expanded", String(!isMinimized));
+            toggleBtn.setAttribute(
+                "aria-label",
+                isMinimized ? "Expand sidebar" : "Collapse sidebar"
+            );
+            toggleBtn.title = isMinimized
+                ? "Expand sidebar"
+                : "Collapse sidebar";
+        }
+    }
+
+
+    function initializeSidebar() {
+        if (!sidebar) {
+            return;
+        }
+
+        let savedState = null;
+
+        try {
+            savedState = localStorage.getItem("sidebar-minimized");
+        } catch (error) {
+            console.warn("LidShare: sidebar preference could not be read.", error);
+        }
+
+        state.sidebarMinimized =
+            savedState === "true";
+
+        sidebar.classList.toggle(
+            "minimized",
+            state.sidebarMinimized
+        );
+
+        updateGridLayout();
+    }
+
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+            if (!sidebar) {
+                return;
+            }
+
+            const isMinimized =
+                sidebar.classList.toggle("minimized");
+
+            state.sidebarMinimized = isMinimized;
+
+            updateGridLayout();
+
+            try {
+                localStorage.setItem(
+                    "sidebar-minimized",
+                    String(isMinimized)
+                );
+            } catch (error) {
+                console.warn("LidShare: sidebar preference could not be saved.", error);
+            }
+        });
+    }
+
+
+    /* =========================================================
+       LIKE HANDLER
+       =========================================================
+
+       Current behavior:
+       - Updates local prototype state.
+
+       Future Django behavior:
+       - Send authenticated request to backend.
+       - Backend decides whether the user can like/unlike.
+       - Backend returns authoritative count/state.
+    */
+
+    function handleLike(button) {
+        const post =
+            getPostById(button.dataset.postId);
+
+        if (!post) {
+            return;
+        }
+
+        post.liked = !post.liked;
+
+        post.likes = Math.max(
+            0,
+            post.likes + (post.liked ? 1 : -1)
+        );
+
+        button.classList.toggle(
+            "liked",
+            post.liked
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(post.liked)
+        );
+
+        button.setAttribute(
+            "aria-label",
+            post.liked
+                ? "Unlike post"
+                : "Like post"
+        );
+
+        const count =
+            $(".count", button);
+
+        if (count) {
+            count.textContent =
+                formatCount(post.likes);
+        }
+
+        const icon =
+            $("svg", button);
+
+        if (icon) {
+            icon.setAttribute(
+                "fill",
+                post.liked
+                    ? "currentColor"
+                    : "none"
+            );
+        }
+    }
+
+
+    /* =========================================================
+       COMMENT HANDLER
+       ========================================================= */
+
+    function handleComment(button) {
+        const post =
+            getPostById(button.dataset.postId);
+
+        if (!post) {
+            return;
+        }
+
+        const preview =
+            post.text.length > 40
+                ? `${post.text.substring(0, 40)}...`
+                : post.text;
+
+        alert(
+            `💬 Comments on "${preview}"\n\n` +
+            "Feature coming soon!"
+        );
+    }
+
+
+    /* =========================================================
+       SHARE HANDLER
+       ========================================================= */
+
+    async function handleShare(button) {
+        const post =
+            getPostById(button.dataset.postId);
+
+        if (!post) {
+            return;
+        }
+
+        const preview =
+            post.text.length > 50
+                ? `${post.text.substring(0, 50)}...`
+                : post.text;
+
+        const shareText =
+            `Check out this post from ${post.author}: "${preview}"`;
+
+        if (
+            typeof navigator.share === "function"
+        ) {
+            try {
+                await navigator.share({
+                    title: "LidShare",
+                    text: shareText,
+                    url: window.location.href
+                });
+            } catch (error) {
+                /*
+                    AbortError normally means the user
+                    cancelled the native share dialog.
+                */
+
+                if (error?.name !== "AbortError") {
+                    console.warn(
+                        "LidShare share failed:",
+                        error
+                    );
+                }
+            }
+
+            return;
+        }
+
+        alert(`📤 Share: ${shareText}`);
+    }
+
+
+    /* =========================================================
+       FEED ACTION DELEGATION
+       =========================================================
+
+       Instead of adding individual event listeners to every
+       button after every feed render, one listener handles
+       actions for the entire feed.
+    */
+
+    feed.addEventListener("click", event => {
+        const button =
+            event.target.closest("[data-action]");
+
+        if (!button || !feed.contains(button)) {
+            return;
+        }
+
+        const action =
+            button.dataset.action;
+
+        switch (action) {
+            case "like":
+                handleLike(button);
+                break;
+
+            case "comment":
+                handleComment(button);
+                break;
+
+            case "share":
+                handleShare(button);
+                break;
+
+            default:
+                break;
+        }
+    });
+
+
+    /* =========================================================
+       SORT DROPDOWN
+       ========================================================= */
+
+    if (sortDropdown) {
+        sortDropdown.addEventListener(
+            "change",
+            event => {
+                const sortValue =
+                    event.target.value;
+
+                state.sortBy = sortValue;
+
+                if (state.activeSection === "home") {
+                    renderFeed(
+                        postsData,
+                        sortValue
+                    );
+                } else {
+                    filterFeed(
+                        getSectionPostType(
+                            state.activeSection
+                        )
+                    );
+                }
+            }
+        );
+    }
+
+
+    /* =========================================================
+       SECTION → POST TYPE
+       ========================================================= */
+
+    function getSectionPostType(section) {
+        const sectionMap = {
+            shares: "share",
+            lids: "lid",
+            "long-lids": "long-lid"
+        };
+
+        return sectionMap[section] || "all";
+    }
+
+
+    /* =========================================================
+       MESSAGE SEARCH
+       ========================================================= */
 
     if (searchInput) {
-
         searchInput.addEventListener(
             "input",
             event => {
-
                 const query =
                     event.target.value
                         .trim()
                         .toLowerCase();
 
+                $$(".message-item").forEach(
+                    message => {
+                        const name =
+                            $("h5", message)
+                                ?.textContent
+                                .toLowerCase() || "";
 
-                const messages =
-                    document.querySelectorAll(
-                        ".message-item"
-                    );
+                        const text =
+                            $("p", message)
+                                ?.textContent
+                                .toLowerCase() || "";
 
+                        const matches =
+                            !query ||
+                            name.includes(query) ||
+                            text.includes(query);
 
-                messages.forEach(message => {
-
-                    const name =
-                        message
-                            .querySelector("h5")
-                            ?.textContent
-                            .toLowerCase() || "";
-
-
-                    const text =
-                        message
-                            .querySelector("p")
-                            ?.textContent
-                            .toLowerCase() || "";
-
-
-                    const matches =
-                        name.includes(query) ||
-                        text.includes(query);
-
-
-                    message.style.display =
-                        matches ? "flex" : "none";
-
-                });
-
+                        message.style.display =
+                            matches ? "flex" : "none";
+                    }
+                );
             }
         );
-
     }
 
 
-    // =====================================================
-    // ALL NAVIGATION ITEMS
-    // =====================================================
+    /* =========================================================
+       NAVIGATION
+       ========================================================= */
 
     const desktopNavItems =
-        document.querySelectorAll(
-            ".nav-item"
-        );
-
+        $$(".nav-item");
 
     const mobileNavItems =
-        document.querySelectorAll(
-            ".mobile-nav-item"
-        );
-
-
-    /*
-        Combine desktop and mobile navigation
-        into one NodeList.
-
-        This means both navigation systems
-        use the same logic.
-    */
+        $$(".mobile-nav-item");
 
     const allNavItems = [
         ...desktopNavItems,
@@ -253,457 +937,293 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
 
-    // =====================================================
-    // UPDATE ACTIVE NAVIGATION
-    // =====================================================
-
     function updateActiveNavigation(section) {
+        state.activeSection = section;
 
         allNavItems.forEach(item => {
-
             const isActive =
                 item.dataset.section === section;
-
 
             item.classList.toggle(
                 "active",
                 isActive
             );
 
-
             if (isActive) {
-
                 item.setAttribute(
                     "aria-current",
                     "page"
                 );
-
             } else {
-
                 item.removeAttribute(
                     "aria-current"
                 );
-
             }
-
         });
-
     }
 
 
-    // =====================================================
-    // NAVIGATION CLICK EVENTS
-    // =====================================================
+    /* =========================================================
+       SECTION PLACEHOLDER
+       ========================================================= */
 
-    allNavItems.forEach(item => {
+    function renderEmptySection({
+        title,
+        description,
+        icon,
+        heading,
+        message
+    }) {
+        feed.innerHTML = `
+            <section class="section-view">
 
-        item.addEventListener(
-            "click",
-            event => {
+                <h1 class="section-title">
+                    ${escapeHTML(title)}
+                </h1>
 
-                event.preventDefault();
+                <p class="section-description">
+                    ${escapeHTML(description)}
+                </p>
+
+                <div class="empty-section">
+
+                    <div class="section-icon">
+                        ${escapeHTML(icon)}
+                    </div>
+
+                    <h2>
+                        ${escapeHTML(heading)}
+                    </h2>
+
+                    <p>
+                        ${escapeHTML(message)}
+                    </p>
+
+                </div>
+
+            </section>
+        `;
+
+        refreshIcons();
+    }
 
 
-                const section =
-                    item.dataset.section;
-
-
-                if (!section) {
-                    return;
-                }
-
-
-                updateActiveNavigation(
-                    section
-                );
-
-
-                showSection(section);
-
-            }
-        );
-
-    });
-
-
-    // =====================================================
-    // SECTION SWITCHER
-    // =====================================================
+    /* =========================================================
+       SECTION SWITCHER
+       ========================================================= */
 
     function showSection(section) {
+        switch (section) {
+
+            case "home":
+                renderFeed(
+                    postsData,
+                    sortDropdown?.value || "newest"
+                );
+
+                feed.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+                break;
 
 
-        // =================================================
-        // HOME
-        // =================================================
-
-        if (section === "home") {
-
-            /*
-                RESTORE THE ORIGINAL FEED.
-
-                This is the major fix.
-            */
-
-            feed.innerHTML =
-                originalHomeFeed;
+            case "shares":
+                filterFeed("share");
+                break;
 
 
-            /*
-                Reinitialize buttons because the
-                original HTML was inserted again.
-            */
-
-            initializeLikeButtons();
+            case "lids":
+                filterFeed("lid");
+                break;
 
 
-            refreshIcons();
+            case "messages":
+                renderEmptySection({
+                    title: "Messages",
+                    description:
+                        "Connect and chat with other LidShare users.",
+                    icon: "💬",
+                    heading: "Your Messages",
+                    message:
+                        "Your conversations will appear here."
+                });
+                break;
 
 
-            /*
-                Return the feed to the top.
-            */
-
-            feed.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
+            case "long-lids":
+                filterFeed("long-lid");
+                break;
 
 
-            return;
+            case "profile":
+                renderEmptySection({
+                    title: "Profile",
+                    description:
+                        "Manage your LidShare profile and content.",
+                    icon: "👤",
+                    heading: "Your Profile",
+                    message:
+                        "Your posts, Lids, Shares, followers and account information will appear here."
+                });
+                break;
 
+
+            default:
+                renderFeed(postsData);
+                break;
         }
-
-
-        // =================================================
-        // SHARES
-        // =================================================
-
-        if (section === "shares") {
-
-            feed.innerHTML = `
-
-                <section class="section-view">
-
-                    <h1 class="section-title">
-                        Shares
-                    </h1>
-
-                    <p class="section-description">
-                        Temporary posts that disappear
-                        after 24 hours.
-                    </p>
-
-
-                    <div class="empty-section">
-
-                        <div class="section-icon">
-                            📤
-                        </div>
-
-                        <h2>
-                            Shares
-                        </h2>
-
-                        <p>
-                            Share moments with your
-                            community. Shares remain
-                            available for 24 hours.
-                        </p>
-
-                    </div>
-
-                </section>
-
-            `;
-
-
-            refreshIcons();
-
-            return;
-
-        }
-
-
-        // =================================================
-        // LIDS
-        // =================================================
-
-        if (section === "lids") {
-
-            feed.innerHTML = `
-
-                <section class="section-view">
-
-                    <h1 class="section-title">
-                        Lids
-                    </h1>
-
-                    <p class="section-description">
-                        Short-form videos made for
-                        quick discovery.
-                    </p>
-
-
-                    <div class="empty-section">
-
-                        <div class="section-icon">
-                            🎬
-                        </div>
-
-                        <h2>
-                            Lids
-                        </h2>
-
-                        <p>
-                            Discover short-form videos
-                            from the LidShare community.
-                        </p>
-
-                    </div>
-
-                </section>
-
-            `;
-
-
-            refreshIcons();
-
-            return;
-
-        }
-
-
-        // =================================================
-        // MESSAGES
-        // =================================================
-
-        if (section === "messages") {
-
-            feed.innerHTML = `
-
-                <section class="section-view">
-
-                    <h1 class="section-title">
-                        Messages
-                    </h1>
-
-                    <p class="section-description">
-                        Connect and chat with other
-                        LidShare users.
-                    </p>
-
-
-                    <div class="empty-section">
-
-                        <div class="section-icon">
-                            💬
-                        </div>
-
-                        <h2>
-                            Your Messages
-                        </h2>
-
-                        <p>
-                            Your conversations will
-                            appear here.
-                        </p>
-
-                    </div>
-
-                </section>
-
-            `;
-
-
-            refreshIcons();
-
-            return;
-
-        }
-
-
-        // =================================================
-        // LONG LIDS
-        // =================================================
-
-        if (section === "long-lids") {
-
-            feed.innerHTML = `
-
-                <section class="section-view">
-
-                    <h1 class="section-title">
-                        Long Lids
-                    </h1>
-
-                    <p class="section-description">
-                        Long-form videos and deeper
-                        stories.
-                    </p>
-
-
-                    <div class="empty-section">
-
-                        <div class="section-icon">
-                            🕒
-                        </div>
-
-                        <h2>
-                            Coming Later
-                        </h2>
-
-                        <p>
-                            Long Lids will be introduced
-                            in a future version of LidShare.
-                        </p>
-
-                    </div>
-
-                </section>
-
-            `;
-
-
-            refreshIcons();
-
-            return;
-
-        }
-
-
-        // =================================================
-        // PROFILE
-        // =================================================
-
-        if (section === "profile") {
-
-            feed.innerHTML = `
-
-                <section class="section-view">
-
-                    <h1 class="section-title">
-                        Profile
-                    </h1>
-
-                    <p class="section-description">
-                        Manage your LidShare profile
-                        and content.
-                    </p>
-
-
-                    <div class="empty-section">
-
-                        <div class="section-icon">
-                            👤
-                        </div>
-
-                        <h2>
-                            Your Profile
-                        </h2>
-
-                        <p>
-                            Your posts, Lids, Shares,
-                            followers and account
-                            information will appear here.
-                        </p>
-
-                    </div>
-
-                </section>
-
-            `;
-
-
-            refreshIcons();
-
-            return;
-
-        }
-
     }
 
 
-    // =====================================================
-    // FEED FILTER TABS
-    // =====================================================
+    /* =========================================================
+       NAVIGATION EVENTS
+       ========================================================= */
 
-    const tabButtons =
-        document.querySelectorAll(
-            ".tab-btn"
-        );
+    allNavItems.forEach(item => {
+        item.addEventListener("click", event => {
+            event.preventDefault();
 
+            const section =
+                item.dataset.section;
 
-    tabButtons.forEach(tab => {
-
-        tab.addEventListener(
-            "click",
-            () => {
-
-                tabButtons.forEach(
-                    button => {
-
-                        button.classList.remove(
-                            "active"
-                        );
-
-                    }
-                );
-
-
-                tab.classList.add(
-                    "active"
-                );
-
-
-                console.log(
-                    "LidShare feed:",
-                    tab.dataset.tab
-                );
-
+            if (!section) {
+                return;
             }
-        );
 
+            updateActiveNavigation(section);
+            showSection(section);
+        });
     });
 
 
-    // =====================================================
-    // MESSAGE COMPOSE BUTTON
-    // =====================================================
+    /* =========================================================
+       FEED TABS
+       ========================================================= */
+
+    const tabButtons =
+        $$(".tab-btn");
+
+    tabButtons.forEach(tab => {
+        tab.addEventListener("click", () => {
+
+            tabButtons.forEach(button => {
+                button.classList.remove("active");
+                button.removeAttribute("aria-selected");
+            });
+
+            tab.classList.add("active");
+            tab.setAttribute(
+                "aria-selected",
+                "true"
+            );
+
+            state.activeTab =
+                tab.dataset.tab || "for-you";
+
+            console.log(
+                "LidShare feed:",
+                state.activeTab
+            );
+        });
+    });
+
+
+    /* =========================================================
+       MESSAGE COMPOSE BUTTON
+       ========================================================= */
 
     const editButton =
-        document.querySelector(
-            ".edit-icon"
-        );
-
+        $(".edit-icon");
 
     if (editButton) {
-
         editButton.addEventListener(
             "click",
             () => {
-
                 console.log(
                     "Compose message clicked."
                 );
 
                 /*
-                    Messaging UI can be connected
-                    here later.
-                */
+                    Future implementation:
 
+                    1. Open compose UI.
+                    2. Select recipient.
+                    3. Validate message.
+                    4. Send through Django API.
+                */
             }
         );
-
     }
 
 
-    // =====================================================
-    // INITIAL STATE
-    // =====================================================
+    /* =========================================================
+       TIMESTAMP UPDATES
+       ========================================================= */
+
+    function updateDynamicTimestamps() {
+        $$(".timestamp").forEach(timestampElement => {
+
+            const card =
+                timestampElement.closest(".feed-card");
+
+            if (!card) {
+                return;
+            }
+
+            const post =
+                getPostById(card.dataset.postId);
+
+            if (!post) {
+                return;
+            }
+
+            timestampElement.textContent =
+                formatTime(post.timestamp);
+        });
+    }
+
+
+    function updateExpiryBadges() {
+        $$("[data-expiry-post-id]").forEach(
+            badge => {
+
+                const post =
+                    getPostById(
+                        badge.dataset.expiryPostId
+                    );
+
+                if (!post || post.type !== "share") {
+                    return;
+                }
+
+                badge.textContent =
+                    `⏰ ${getShareExpiry(post.timestamp)}`;
+            }
+        );
+    }
+
+
+    setInterval(() => {
+        updateDynamicTimestamps();
+        updateExpiryBadges();
+    }, 60000);
+
+
+    /* =========================================================
+       INITIALIZATION
+       ========================================================= */
+
+    initializeSidebar();
 
     updateActiveNavigation("home");
 
+    renderFeed(
+        postsData,
+        state.sortBy
+    );
+
+    refreshIcons();
 
     console.log(
         "LidShare dashboard initialized successfully."

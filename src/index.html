@@ -10,18 +10,59 @@
         content="width=device-width, initial-scale=1.0"
     >
 
+    <meta
+        name="description"
+        content="LidShare — Share, discover, and experience digital content."
+    >
+
+    <meta
+        name="referrer"
+        content="strict-origin-when-cross-origin"
+    >
+
+    <meta
+        name="color-scheme"
+        content="dark"
+    >
+
     <title>LidShare Dashboard</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!--
+        Lucide Icons
+
+        IMPORTANT:
+        A fixed version is used instead of @latest so that
+        the dependency does not silently change over time.
+    -->
+    <link
+        rel="preconnect"
+        href="https://unpkg.com"
+    >
+
+    <script
+        src="https://unpkg.com/lucide@0.468.0"
+        defer
+    ></script>
 
 </head>
 
 
 <body>
 
+
+    <!--
+        Main application container.
+
+        NOTE:
+        This frontend is a presentation layer.
+        Authentication, authorization, permissions, validation,
+        and sensitive operations must be enforced by the backend.
+    -->
 
     <div class="dashboard-container">
 
@@ -40,22 +81,52 @@
 
             <div class="brand">
 
-                <img
-                    src="../branding/lidshare-app-icon.svg"
-                    alt="LidShare"
-                    class="logo-box"
+                <a
+                    href="#"
+                    class="brand-link"
+                    aria-label="LidShare Home"
                 >
 
-                <span class="brand-name">
-                    LidShare
-                </span>
+                    <img
+                        src="../branding/lidshare_app_icon_fixed_corners.png"
+                        alt="LidShare logo"
+                        class="logo-box"
+                        width="40"
+                        height="40"
+                    >
+
+                    <span class="brand-name">
+                        LidShare
+                    </span>
+
+                </a>
+
+
+                <button
+                    type="button"
+                    id="sidebar-toggle"
+                    class="sidebar-toggle"
+                    aria-label="Toggle sidebar"
+                    title="Toggle sidebar"
+                    aria-expanded="true"
+                >
+
+                    <i
+                        data-lucide="chevron-left"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
 
             </div>
 
 
             <!-- NAVIGATION -->
 
-            <nav class="nav-menu">
+            <nav
+                class="nav-menu"
+                aria-label="Primary navigation"
+            >
 
 
                 <a
@@ -66,7 +137,10 @@
                     aria-current="page"
                 >
 
-                    <i data-lucide="home"></i>
+                    <i
+                        data-lucide="home"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Home
@@ -82,7 +156,10 @@
                     aria-label="Shares"
                 >
 
-                    <i data-lucide="upload"></i>
+                    <i
+                        data-lucide="upload"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Shares
@@ -98,7 +175,10 @@
                     aria-label="Lids"
                 >
 
-                    <i data-lucide="play"></i>
+                    <i
+                        data-lucide="play"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Lids
@@ -114,7 +194,10 @@
                     aria-label="Messages"
                 >
 
-                    <i data-lucide="message-circle"></i>
+                    <i
+                        data-lucide="message-circle"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Messages
@@ -130,7 +213,10 @@
                     aria-label="Long Lids"
                 >
 
-                    <i data-lucide="clock"></i>
+                    <i
+                        data-lucide="clock"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Long Lids
@@ -146,7 +232,10 @@
                     aria-label="Profile"
                 >
 
-                    <i data-lucide="user"></i>
+                    <i
+                        data-lucide="user"
+                        aria-hidden="true"
+                    ></i>
 
                     <span>
                         Profile
@@ -158,11 +247,16 @@
             </nav>
 
 
-            <!-- CONTENT TYPES -->
+            <!-- =========================================
+                 CONTENT TYPES
+            ========================================== -->
 
-            <div class="recent-shares-section">
+            <section
+                class="recent-shares-section"
+                aria-labelledby="content-types-heading"
+            >
 
-                <h3>
+                <h3 id="content-types-heading">
                     LidShare
                 </h3>
 
@@ -210,7 +304,7 @@
                         </h4>
 
                         <p>
-                            Long-form stories & videos
+                            Long-form stories &amp; videos
                         </p>
 
                     </div>
@@ -218,14 +312,19 @@
                 </div>
 
 
-            </div>
+            </section>
 
 
-            <!-- RECENT SHARES -->
+            <!-- =========================================
+                 RECENT SHARES
+            ========================================== -->
 
-            <div class="recent-shares-section">
+            <section
+                class="recent-shares-section"
+                aria-labelledby="recent-shares-heading"
+            >
 
-                <h3>
+                <h3 id="recent-shares-heading">
                     Recent Shares
                 </h3>
 
@@ -236,6 +335,10 @@
                         src="https://i.pravatar.cc/100?img=12"
                         alt="Alex Wong"
                         class="avatar"
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
                     >
 
                     <div class="user-info">
@@ -259,6 +362,10 @@
                         src="https://i.pravatar.cc/100?img=32"
                         alt="Maya Lin"
                         class="avatar"
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
                     >
 
                     <div class="user-info">
@@ -282,6 +389,10 @@
                         src="https://i.pravatar.cc/100?img=15"
                         alt="Jordan Bell"
                         class="avatar"
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
                     >
 
                     <div class="user-info">
@@ -299,9 +410,60 @@
                 </div>
 
 
-            </div>
+            </section>
+
 
         </aside>
+
+
+
+        <!-- =========================================
+             MOBILE TOP BAR
+        ========================================== -->
+
+        <header
+            class="mobile-feed-topbar"
+            aria-label="LidShare mobile header"
+        >
+
+            <div class="mobile-brand-wrap">
+
+                <a
+                    href="#"
+                    aria-label="LidShare Home"
+                >
+
+                    <img
+                        src="../branding/lidshare_app_icon_fixed_corners.png"
+                        alt="LidShare logo"
+                        class="mobile-brand-logo"
+                        width="36"
+                        height="36"
+                    >
+
+                </a>
+
+                <div class="mobile-brand">
+                    LidShare
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="mobile-search-button"
+                aria-label="Search LidShare"
+            >
+
+                <i
+                    data-lucide="search"
+                    aria-hidden="true"
+                ></i>
+
+            </button>
+
+        </header>
 
 
 
@@ -315,225 +477,66 @@
         >
 
 
-            <!-- POST 1 -->
+            <!-- FEED HEADER -->
 
-            <article class="feed-card">
+            <header class="feed-header">
+
+                <h1>
+                    Home Feed
+                </h1>
 
 
-                <div class="card-header">
+                <div class="feed-controls">
 
-                    <img
-                        src="https://i.pravatar.cc/100?img=47"
-                        alt="Sarah Jenkins"
-                        class="avatar"
+                    <label
+                        for="sortBy"
+                        class="visually-hidden"
+                    >
+                        Sort feed
+                    </label>
+
+                    <select
+                        id="sortBy"
+                        class="sort-select"
                     >
 
+                        <option value="newest">
+                            Newest First
+                        </option>
 
-                    <div class="meta-info">
+                        <option value="trending">
+                            Trending
+                        </option>
 
-                        <h4>
+                        <option value="most-viewed">
+                            Most Viewed
+                        </option>
 
-                            Sarah Jenkins
-
-                            <span class="username">
-                                @sarah_codes
-                            </span>
-
-                        </h4>
-
-
-                        <p class="timestamp">
-                            2h ago
-                        </p>
-
-                    </div>
+                    </select>
 
                 </div>
 
+            </header>
 
-                <p class="post-text">
 
-                    Just built a completely stateless React
-                    render pipeline in 24 hours. The constraints
-                    make it feel like 80s arcade programming,
-                    absolute bliss! ⚡
+            <!--
+                Feed content will eventually be generated
+                from the Django API.
 
-                </p>
+                IMPORTANT:
+                Do not trust data received from the client.
+                The backend must validate and authorize
+                every sensitive operation.
+            -->
 
+            <section
+                id="feed-content"
+                aria-label="LidShare feed"
+            >
 
-                <div class="media-box">
+                <!-- Posts will be rendered here -->
 
-                    <img
-                        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80"
-                        alt="Programming workspace"
-                        class="post-img"
-                    >
-
-                </div>
-
-
-                <div class="card-actions">
-
-
-                    <button
-                        type="button"
-                        class="action-btn action-like"
-                        aria-label="Like Sarah Jenkins's post"
-                    >
-
-                        <i data-lucide="heart"></i>
-
-                        <span class="count">
-                            2.4k
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="action-btn"
-                        aria-label="Comment on Sarah Jenkins's post"
-                    >
-
-                        <i data-lucide="message-square"></i>
-
-                        <span>
-                            184
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="action-btn"
-                        aria-label="Share Sarah Jenkins's post"
-                    >
-
-                        <i data-lucide="share-2"></i>
-
-                        <span>
-                            45
-                        </span>
-
-                    </button>
-
-
-                </div>
-
-            </article>
-
-
-
-            <!-- POST 2 -->
-
-            <article class="feed-card">
-
-
-                <div class="card-header">
-
-                    <img
-                        src="https://i.pravatar.cc/100?img=11"
-                        alt="Devon Cooper"
-                        class="avatar"
-                    >
-
-
-                    <div class="meta-info">
-
-                        <h4>
-
-                            Devon Cooper
-
-                            <span class="username">
-                                @devon_films
-                            </span>
-
-                        </h4>
-
-
-                        <p class="timestamp">
-                            4h ago
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <p class="post-text">
-
-                    Spent a week chasing the perfect dawn
-                    light in the Alps. Here is a compilation
-                    of our first-look drone shots. Let me know
-                    what you think!
-
-                </p>
-
-
-                <div class="media-box">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=80"
-                        alt="Alps landscape"
-                        class="post-img"
-                    >
-
-                </div>
-
-
-                <div class="card-actions">
-
-
-                    <button
-                        type="button"
-                        class="action-btn action-like"
-                        aria-label="Like Devon Cooper's post"
-                    >
-
-                        <i data-lucide="heart"></i>
-
-                        <span class="count">
-                            1.8k
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="action-btn"
-                        aria-label="Comment on Devon Cooper's post"
-                    >
-
-                        <i data-lucide="message-square"></i>
-
-                        <span>
-                            92
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        type="button"
-                        class="action-btn"
-                        aria-label="Share Devon Cooper's post"
-                    >
-
-                        <i data-lucide="share-2"></i>
-
-                        <span>
-                            12
-                        </span>
-
-                    </button>
-
-
-                </div>
-
-            </article>
+            </section>
 
 
         </main>
@@ -546,13 +549,21 @@
 
         <aside
             class="right-sidebar"
-            aria-label="Sidebar"
+            aria-label="Additional LidShare information"
         >
 
 
             <!-- SEARCH -->
 
-            <div class="search-box">
+            <section class="search-box">
+
+                <label
+                    for="sidebarSearch"
+                    class="visually-hidden"
+                >
+                    Search LidShare
+                </label>
+
 
                 <i
                     data-lucide="search"
@@ -564,24 +575,30 @@
                 <input
                     type="search"
                     id="sidebarSearch"
+                    name="search"
                     placeholder="Search LidShare..."
-                    aria-label="Search LidShare"
+                    autocomplete="off"
+                    spellcheck="false"
                 >
 
-            </div>
+            </section>
 
 
 
-            <!-- MESSAGES -->
+            <!-- =========================================
+                 MESSAGES
+            ========================================== -->
 
-            <div class="panel widget-panel">
-
+            <section
+                class="panel widget-panel"
+                aria-labelledby="messages-heading"
+            >
 
                 <div class="panel-header">
 
-                    <h3>
+                    <h2 id="messages-heading">
                         Messages
-                    </h3>
+                    </h2>
 
 
                     <button
@@ -600,20 +617,24 @@
                 </div>
 
 
-                <div class="message-item">
+                <article class="message-item">
 
                     <img
                         src="https://i.pravatar.cc/100?img=12"
                         alt="Alex Wong"
                         class="avatar mini-avatar"
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
                     >
 
 
                     <div class="msg-content">
 
-                        <h5>
+                        <h3>
                             Alex Wong
-                        </h5>
+                        </h3>
 
                         <p>
                             Are you coming to the hackathon tonight?
@@ -621,23 +642,27 @@
 
                     </div>
 
-                </div>
+                </article>
 
 
-                <div class="message-item">
+                <article class="message-item">
 
                     <img
                         src="https://i.pravatar.cc/100?img=32"
                         alt="Maya Lin"
                         class="avatar mini-avatar"
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
                     >
 
 
                     <div class="msg-content">
 
-                        <h5>
+                        <h3>
                             Maya Lin
-                        </h5>
+                        </h3>
 
                         <p>
                             Thanks for the feedback on my layout!
@@ -645,24 +670,28 @@
 
                     </div>
 
-                </div>
+                </article>
 
 
-            </div>
+            </section>
 
 
 
-            <!-- TRENDING -->
+            <!-- =========================================
+                 TRENDING
+            ========================================== -->
 
-            <div class="panel widget-panel">
+            <section
+                class="panel widget-panel"
+                aria-labelledby="trending-heading"
+            >
 
-
-                <h3>
+                <h2 id="trending-heading">
                     Trending Now
-                </h3>
+                </h2>
 
 
-                <div class="trend-item">
+                <article class="trend-item">
 
                     <p class="trend-tag">
                         #UiBuild2026
@@ -672,10 +701,10 @@
                         React Render Engine · 24.1k Lids
                     </span>
 
-                </div>
+                </article>
 
 
-                <div class="trend-item">
+                <article class="trend-item">
 
                     <p class="trend-tag">
                         #Cyberpunk2026
@@ -685,22 +714,28 @@
                         Neon Street Photography · 18.3k Lids
                     </span>
 
-                </div>
+                </article>
 
 
-            </div>
+            </section>
 
 
 
-            <!-- FEED TABS -->
+            <!-- =========================================
+                 FEED TABS
+            ========================================== -->
 
-            <div class="bottom-tabs">
+            <nav
+                class="bottom-tabs"
+                aria-label="Feed filters"
+            >
 
                 <button
                     type="button"
                     class="tab-btn active"
                     data-tab="for-you"
                     aria-label="Show posts recommended for you"
+                    aria-pressed="true"
                 >
                     For You
                 </button>
@@ -711,6 +746,7 @@
                     class="tab-btn"
                     data-tab="following"
                     aria-label="Show posts from people you follow"
+                    aria-pressed="false"
                 >
                     Following
                 </button>
@@ -721,11 +757,12 @@
                     class="tab-btn"
                     data-tab="trending"
                     aria-label="Show trending posts"
+                    aria-pressed="false"
                 >
                     Trending
                 </button>
 
-            </div>
+            </nav>
 
 
         </aside>
@@ -753,7 +790,10 @@
             aria-current="page"
         >
 
-            <i data-lucide="home"></i>
+            <i
+                data-lucide="home"
+                aria-hidden="true"
+            ></i>
 
             <span>
                 Home
@@ -769,7 +809,10 @@
             aria-label="Shares"
         >
 
-            <i data-lucide="upload"></i>
+            <i
+                data-lucide="upload"
+                aria-hidden="true"
+            ></i>
 
             <span>
                 Shares
@@ -785,10 +828,32 @@
             aria-label="Lids"
         >
 
-            <i data-lucide="play"></i>
+            <i
+                data-lucide="play"
+                aria-hidden="true"
+            ></i>
 
             <span>
                 Lids
+            </span>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="mobile-nav-item"
+            data-section="long-lids"
+            aria-label="Long Lids"
+        >
+
+            <i
+                data-lucide="clock"
+                aria-hidden="true"
+            ></i>
+
+            <span>
+                Long
             </span>
 
         </a>
@@ -801,7 +866,10 @@
             aria-label="Messages"
         >
 
-            <i data-lucide="message-circle"></i>
+            <i
+                data-lucide="message-circle"
+                aria-hidden="true"
+            ></i>
 
             <span>
                 Messages
@@ -817,7 +885,10 @@
             aria-label="Profile"
         >
 
-            <i data-lucide="user"></i>
+            <i
+                data-lucide="user"
+                aria-hidden="true"
+            ></i>
 
             <span>
                 Profile
@@ -830,16 +901,22 @@
 
 
 
-    <!-- LidShare JavaScript -->
+    <!-- =========================================
+         APPLICATION JAVASCRIPT
+    ========================================== -->
 
-    <script src="script.js"></script>
+    <!--
+        JavaScript is loaded with defer so that:
 
+        1. HTML parsing is not blocked.
+        2. The DOM is available when script.js executes.
+        3. JavaScript remains separate from the HTML document.
+    -->
 
-    <!-- Initialize Lucide -->
-
-    <script>
-        lucide.createIcons();
-    </script>
+    <script
+        src="script.js"
+        defer
+    ></script>
 
 
 </body>
