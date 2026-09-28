@@ -26,10 +26,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const toggleBtn = $("#sidebar-toggle");
     const dashboardContainer = $(".dashboard-container");
     const feed = $(".feed-container");
+    const feedContent = $("#feed-content");
+    const feedHeader = $(".feed-header");
     const sortDropdown = $("#sortBy");
     const searchInput = $("#sidebarSearch");
 
-    if (!dashboardContainer || !feed) {
+    if (!dashboardContainer || !feed || !feedContent) {
         console.error("LidShare: required dashboard elements were not found.");
         return;
     }
@@ -230,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
             avatar: "https://i.pravatar.cc/100?img=47",
             timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
             type: "share",
-            text: "Just built a completely stateless React render pipeline in 24 hours. The constraints make it feel like 80s arcade programming, absolute bliss! ⚡",
+            text: "Just built a completely stateless React render pipeline in 24 hours. The constraints make it feel like 80s arcade programming, absolute bliss!",
             image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80",
             likes: 2400,
             comments: 184,
@@ -260,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
             avatar: "https://i.pravatar.cc/100?img=23",
             timestamp: new Date(Date.now() - 15 * 60 * 1000),
             type: "share",
-            text: "Coffee tastes better when you brew it while watching the sun rise. That's science. ☕✨",
+            text: "Coffee tastes better when you brew it while watching the sun rise. That's science.",
             image: "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1000&q=80",
             likes: 890,
             comments: 45,
@@ -290,7 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
             avatar: "https://i.pravatar.cc/100?img=15",
             timestamp: new Date(Date.now() - 45 * 60 * 1000),
             type: "share",
-            text: "Finally deployed that feature we've been working on for 3 months. Feels good! 🚀",
+            text: "Finally deployed that feature we've been working on for 3 months. Feels good!",
             image: null,
             likes: 567,
             comments: 23,
@@ -305,7 +307,7 @@ document.addEventListener("DOMContentLoaded", () => {
             avatar: "https://i.pravatar.cc/100?img=44",
             timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
             type: "lid",
-            text: "Quick tutorial: How to master the 3-point photography lighting setup 📸",
+            text: "Quick tutorial: How to master the 3-point photography lighting setup",
             image: "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?auto=format&fit=crop&w=1000&q=80",
             likes: 1200,
             comments: 67,
@@ -362,7 +364,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         title="This share expires in 24 hours"
                         data-expiry-post-id="${post.id}"
                     >
-                        ⏰ ${escapeHTML(getShareExpiry(post.timestamp))}
+                        <i data-lucide="clock-3" aria-hidden="true"></i>
+                        ${escapeHTML(getShareExpiry(post.timestamp))}
                     </div>
                 `
                 : `
@@ -533,10 +536,12 @@ document.addEventListener("DOMContentLoaded", () => {
             sortPosts(posts, sortBy);
 
         if (sortedPosts.length === 0) {
-            feed.innerHTML = `
+            feedContent.innerHTML = `
                 <section class="section-view">
                     <div class="empty-section">
-                        <div class="section-icon">📭</div>
+                        <div class="section-icon">
+                            <i data-lucide="inbox" aria-hidden="true"></i>
+                        </div>
                         <h2>No posts found</h2>
                         <p>
                             There are no posts available
@@ -550,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        feed.innerHTML =
+        feedContent.innerHTML =
             sortedPosts
                 .map(createPostHTML)
                 .join("");
@@ -742,7 +747,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 : post.text;
 
         alert(
-            `💬 Comments on "${preview}"\n\n` +
+            `Comments on "${preview}"\n\n` +
             "Feature coming soon!"
         );
     }
@@ -794,7 +799,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        alert(`📤 Share: ${shareText}`);
+        alert(`Share: ${shareText}`);
     }
 
 
@@ -930,15 +935,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const mobileNavItems =
         $$(".mobile-nav-item");
+    const headerMessageButtons =
+        $$(".header-message-button");
 
     const allNavItems = [
         ...desktopNavItems,
-        ...mobileNavItems
+        ...mobileNavItems,
+        ...headerMessageButtons
     ];
+    const mobileShortcuts =
+        $("#mobileSectionShortcuts");
 
 
     function updateActiveNavigation(section) {
         state.activeSection = section;
+
+        $$('[data-shortcuts-section]').forEach(group => {
+            group.hidden =
+                group.dataset.shortcutsSection !== section;
+        });
+
+        if (mobileShortcuts) {
+            mobileShortcuts.hidden =
+                !["shares", "lids", "long-lids"].includes(section);
+        }
+
+        if (feedHeader) {
+            feedHeader.hidden = section === "profile";
+        }
 
         allNavItems.forEach(item => {
             const isActive =
@@ -974,7 +998,7 @@ document.addEventListener("DOMContentLoaded", () => {
         heading,
         message
     }) {
-        feed.innerHTML = `
+        feedContent.innerHTML = `
             <section class="section-view">
 
                 <h1 class="section-title">
@@ -988,7 +1012,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="empty-section">
 
                     <div class="section-icon">
-                        ${escapeHTML(icon)}
+                        <i data-lucide="${escapeHTML(icon)}" aria-hidden="true"></i>
                     </div>
 
                     <h2>
@@ -1043,7 +1067,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Messages",
                     description:
                         "Connect and chat with other LidShare users.",
-                    icon: "💬",
+                    icon: "message-circle",
                     heading: "Your Messages",
                     message:
                         "Your conversations will appear here."
@@ -1061,7 +1085,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "Profile",
                     description:
                         "Manage your LidShare profile and content.",
-                    icon: "👤",
+                    icon: "user-round",
                     heading: "Your Profile",
                     message:
                         "Your posts, Lids, Shares, followers and account information will appear here."
@@ -1197,10 +1221,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                badge.textContent =
-                    `⏰ ${getShareExpiry(post.timestamp)}`;
+                badge.innerHTML = `
+                    <i data-lucide="clock-3" aria-hidden="true"></i>
+                    ${escapeHTML(getShareExpiry(post.timestamp))}
+                `;
             }
         );
+
+        refreshIcons();
     }
 
 

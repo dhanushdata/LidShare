@@ -190,25 +190,6 @@
                 <a
                     href="#"
                     class="nav-item"
-                    data-section="messages"
-                    aria-label="Messages"
-                >
-
-                    <i
-                        data-lucide="message-circle"
-                        aria-hidden="true"
-                    ></i>
-
-                    <span>
-                        Messages
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="#"
-                    class="nav-item"
                     data-section="long-lids"
                     aria-label="Long Lids"
                 >
@@ -245,6 +226,73 @@
 
 
             </nav>
+
+
+            <section
+                class="sidebar-shortcuts"
+                aria-label="Section shortcuts"
+            >
+
+                <nav
+                    class="sidebar-shortcut-group"
+                    data-shortcuts-section="shares"
+                    aria-label="Shares shortcuts"
+                    hidden
+                >
+
+                    <h3>Shares</h3>
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Share</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="layers" aria-hidden="true"></i>
+                        <span>Your Shares</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="clock-3" aria-hidden="true"></i>
+                        <span>Recent</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="archive" aria-hidden="true"></i>
+                        <span>Archived</span>
+                    </a>
+
+                </nav>
+
+
+                <div
+                    class="sidebar-shortcut-group"
+                    data-shortcuts-section="lids"
+                    hidden
+                >
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Lid</span>
+                    </a>
+
+                </div>
+
+
+                <div
+                    class="sidebar-shortcut-group"
+                    data-shortcuts-section="long-lids"
+                    hidden
+                >
+
+                    <a href="#" class="sidebar-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Long Lid</span>
+                    </a>
+
+                </div>
+
+            </section>
 
 
             <!-- =========================================
@@ -348,7 +396,7 @@
                         </h4>
 
                         <p>
-                            12m left · 👁️ 1.2k
+                            12m left · <i data-lucide="eye" aria-hidden="true"></i> 1.2k
                         </p>
 
                     </div>
@@ -375,7 +423,7 @@
                         </h4>
 
                         <p>
-                            2h left · 👁️ 840
+                            2h left · <i data-lucide="eye" aria-hidden="true"></i> 840
                         </p>
 
                     </div>
@@ -402,7 +450,7 @@
                         </h4>
 
                         <p>
-                            18h left · 👁️ 450
+                            18h left · <i data-lucide="eye" aria-hidden="true"></i> 450
                         </p>
 
                     </div>
@@ -450,18 +498,38 @@
             </div>
 
 
-            <button
-                type="button"
-                class="mobile-search-button"
-                aria-label="Search LidShare"
-            >
+            <div class="mobile-header-actions">
 
-                <i
-                    data-lucide="search"
-                    aria-hidden="true"
-                ></i>
+                <a
+                    href="#"
+                    class="header-action-button header-message-button"
+                    data-section="messages"
+                    aria-label="Messages"
+                    title="Messages"
+                >
 
-            </button>
+                    <i
+                        data-lucide="message-circle"
+                        aria-hidden="true"
+                    ></i>
+
+                </a>
+
+                <button
+                    type="button"
+                    class="header-action-button"
+                    aria-label="Search LidShare"
+                    title="Search LidShare"
+                >
+
+                    <i
+                        data-lucide="search"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
+
+            </div>
 
         </header>
 
@@ -519,6 +587,69 @@
             </header>
 
 
+            <section
+                id="mobileSectionShortcuts"
+                class="mobile-section-shortcuts"
+                aria-label="Section actions"
+                hidden
+            >
+
+                <div
+                    class="mobile-shortcut-group"
+                    data-shortcuts-section="shares"
+                >
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Share</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="layers" aria-hidden="true"></i>
+                        <span>Your Shares</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="clock-3" aria-hidden="true"></i>
+                        <span>Recent</span>
+                    </a>
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="archive" aria-hidden="true"></i>
+                        <span>Archived</span>
+                    </a>
+
+                </div>
+
+
+                <div
+                    class="mobile-shortcut-group"
+                    data-shortcuts-section="lids"
+                >
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Lid</span>
+                    </a>
+
+                </div>
+
+
+                <div
+                    class="mobile-shortcut-group"
+                    data-shortcuts-section="long-lids"
+                >
+
+                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create Long Lid</span>
+                    </a>
+
+                </div>
+
+            </section>
+
+
             <!--
                 Feed content will eventually be generated
                 from the Django API.
@@ -557,121 +688,49 @@
 
             <section class="search-box">
 
-                <label
-                    for="sidebarSearch"
-                    class="visually-hidden"
-                >
-                    Search LidShare
-                </label>
+                <div class="search-field">
 
-
-                <i
-                    data-lucide="search"
-                    class="search-icon"
-                    aria-hidden="true"
-                ></i>
-
-
-                <input
-                    type="search"
-                    id="sidebarSearch"
-                    name="search"
-                    placeholder="Search LidShare..."
-                    autocomplete="off"
-                    spellcheck="false"
-                >
-
-            </section>
-
-
-
-            <!-- =========================================
-                 MESSAGES
-            ========================================== -->
-
-            <section
-                class="panel widget-panel"
-                aria-labelledby="messages-heading"
-            >
-
-                <div class="panel-header">
-
-                    <h2 id="messages-heading">
-                        Messages
-                    </h2>
-
-
-                    <button
-                        type="button"
-                        class="edit-icon"
-                        aria-label="Compose a new message"
+                    <label
+                        for="sidebarSearch"
+                        class="visually-hidden"
                     >
+                        Search LidShare
+                    </label>
 
-                        <i
-                            data-lucide="edit-3"
-                            aria-hidden="true"
-                        ></i>
 
-                    </button>
+                    <i
+                        data-lucide="search"
+                        class="search-icon"
+                        aria-hidden="true"
+                    ></i>
+
+
+                    <input
+                        type="search"
+                        id="sidebarSearch"
+                        name="search"
+                        placeholder="Search LidShare..."
+                        autocomplete="off"
+                        spellcheck="false"
+                    >
 
                 </div>
 
 
-                <article class="message-item">
+                <a
+                    href="#"
+                    class="header-action-button header-message-button"
+                    data-section="messages"
+                    aria-label="Messages"
+                    title="Messages"
+                >
 
-                    <img
-                        src="https://i.pravatar.cc/100?img=12"
-                        alt="Alex Wong"
-                        class="avatar mini-avatar"
-                        width="36"
-                        height="36"
-                        loading="lazy"
-                        referrerpolicy="no-referrer"
-                    >
+                    <i
+                        data-lucide="message-circle"
+                        aria-hidden="true"
+                    ></i>
 
-
-                    <div class="msg-content">
-
-                        <h3>
-                            Alex Wong
-                        </h3>
-
-                        <p>
-                            Are you coming to the hackathon tonight?
-                        </p>
-
-                    </div>
-
-                </article>
-
-
-                <article class="message-item">
-
-                    <img
-                        src="https://i.pravatar.cc/100?img=32"
-                        alt="Maya Lin"
-                        class="avatar mini-avatar"
-                        width="36"
-                        height="36"
-                        loading="lazy"
-                        referrerpolicy="no-referrer"
-                    >
-
-
-                    <div class="msg-content">
-
-                        <h3>
-                            Maya Lin
-                        </h3>
-
-                        <p>
-                            Thanks for the feedback on my layout!
-                        </p>
-
-                    </div>
-
-                </article>
-
+                </a>
 
             </section>
 
@@ -854,25 +913,6 @@
 
             <span>
                 Long
-            </span>
-
-        </a>
-
-
-        <a
-            href="#"
-            class="mobile-nav-item"
-            data-section="messages"
-            aria-label="Messages"
-        >
-
-            <i
-                data-lucide="message-circle"
-                aria-hidden="true"
-            ></i>
-
-            <span>
-                Messages
             </span>
 
         </a>
