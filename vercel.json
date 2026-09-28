@@ -3,6 +3,18 @@
     {
       "source": "/",
       "destination": "/src/index.html"
+    },
+    {
+      "source": "/style.css",
+      "destination": "/src/style.css"
+    },
+    {
+      "source": "/script.js",
+      "destination": "/src/script.js"
+    },
+    {
+      "source": "/log_in_page.html",
+      "destination": "/src/log_in_page.html"
     }
   ]
 }
