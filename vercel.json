@@ -1,20 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/frontend/index.html"
-    },
-    {
-      "source": "/style.css",
-      "destination": "/frontend/style.css"
-    },
-    {
-      "source": "/script.js",
-      "destination": "/frontend/script.js"
-    },
-    {
-      "source": "/log_in_page.html",
-      "destination": "/frontend/log_in_page.html"
+      "source": "/(.*)",
+      "destination": "/frontend/$1"
     }
   ]
 }
