@@ -2,19 +2,19 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/src/index.html"
+      "destination": "/frontend/index.html"
     },
     {
       "source": "/style.css",
-      "destination": "/src/style.css"
+      "destination": "/frontend/style.css"
     },
     {
       "source": "/script.js",
-      "destination": "/src/script.js"
+      "destination": "/frontend/script.js"
     },
     {
       "source": "/log_in_page.html",
-      "destination": "/src/log_in_page.html"
+      "destination": "/frontend/log_in_page.html"
     }
   ]
 }
