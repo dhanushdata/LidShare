@@ -23,8 +23,13 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
+        *::-webkit-scrollbar {
+            display: none;
+        }
 
         html,
         body {
@@ -43,7 +48,7 @@
                 Arial,
                 sans-serif;
 
-            background: #08090d;
+            background: #050505;
             color: #ffffff;
         }
 
@@ -54,7 +59,9 @@
 
         .page {
             min-height: 100vh;
-            display: flex;
+            min-height: 100svh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
         }
 
 
@@ -63,13 +70,13 @@
         ========================================= */
 
         .brand-side {
-            width: 55%;
             min-height: 100vh;
+            min-height: 100svh;
 
             display: flex;
             align-items: center;
 
-            padding: 70px 8%;
+            padding: clamp(40px, 6vw, 88px);
 
             position: relative;
             overflow: hidden;
@@ -85,13 +92,13 @@
                     rgba(47, 155, 255, 0.08),
                     transparent 30%
                 ),
-                #08090d;
+                #050505;
         }
 
 
         .brand-content {
             width: 100%;
-            max-width: 650px;
+            max-width: 600px;
 
             position: relative;
             z-index: 2;
@@ -196,7 +203,7 @@
 
             padding: 10px 14px;
 
-            border: 1px solid #272831;
+            border: 1px solid #202020;
 
             border-radius: 9px;
 
@@ -225,26 +232,26 @@
         ========================================= */
 
         .login-side {
-            width: 45%;
             min-height: 100vh;
+            min-height: 100svh;
 
             display: flex;
 
             align-items: center;
             justify-content: center;
 
-            padding: 50px;
+            padding: clamp(32px, 5vw, 72px);
 
-            background: #101116;
+            background: #090909;
 
-            border-left: 1px solid #24252d;
+            border-left: 1px solid #202020;
         }
 
 
         .login-wrapper {
             width: 100%;
 
-            max-width: 460px;
+            max-width: 440px;
         }
 
 
@@ -311,13 +318,13 @@
 
             padding: 0 48px 0 16px;
 
-            border: 1px solid #2b2c35;
+            border: 1px solid #262626;
 
             border-radius: 10px;
 
             outline: none;
 
-            background: #18191f;
+            background: #101010;
 
             color: #ffffff;
 
@@ -336,14 +343,14 @@
 
 
         .input-wrapper input:hover {
-            border-color: #3a3b46;
+            border-color: #383838;
         }
 
 
         .input-wrapper input:focus {
             border-color: #2f9bff;
 
-            background: #1b1c23;
+            background: #161616;
 
             box-shadow:
                 0 0 0 3px rgba(47, 155, 255, 0.12);
@@ -436,7 +443,7 @@
 
 
         .btn-login:hover {
-            background: #6d4df0;
+            background: #1685e8;
 
             transform: translateY(-1px);
         }
@@ -499,7 +506,7 @@
 
             height: 1px;
 
-            background: #292a32;
+            background: #222222;
         }
 
 
@@ -519,11 +526,11 @@
         .social-button {
             height: 52px;
 
-            border: 1px solid #2c2d36;
+            border: 1px solid #262626;
 
             border-radius: 10px;
 
-            background: #18191f;
+            background: #101010;
 
             color: #ffffff;
 
@@ -549,9 +556,9 @@
 
 
         .social-button:hover {
-            background: #202129;
+            background: #191919;
 
-            border-color: #41424d;
+            border-color: #383838;
 
             transform: translateY(-1px);
         }
@@ -631,93 +638,62 @@
 
 
         /* =========================================
-           TABLET
+           TABLET AND MOBILE
         ========================================= */
 
-        @media (max-width: 1000px) {
-
-            .brand-side {
-                width: 50%;
-
-                padding: 50px;
-            }
-
-
-            .login-side {
-                width: 50%;
-
-                padding: 35px;
-            }
-
-
-            .brand-name {
-                font-size: 55px;
-            }
-
-
-            .brand-tagline {
-                font-size: 20px;
-            }
-
-        }
-
-
-        /* =========================================
-           MOBILE
-        ========================================= */
-
-        @media (max-width: 700px) {
+        @media (max-width: 860px) {
 
             .page {
-                display: block;
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+
+            .brand-side,
+            .login-side {
+                min-height: auto;
             }
 
 
             .brand-side {
-                width: 100%;
-
-                min-height: auto;
-
-                padding: 50px 25px 40px;
-
+                justify-content: center;
+                padding: 44px 32px 36px;
                 text-align: center;
             }
 
 
             .brand-content {
-                max-width: 600px;
+                max-width: 620px;
             }
 
 
             .brand-logo {
-                width: 70px;
-                height: 70px;
-
-                margin-left: auto;
-                margin-right: auto;
-
-                margin-bottom: 22px;
+                width: 66px;
+                height: 66px;
+                margin: 0 auto 20px;
             }
 
 
             .brand-name {
-                font-size: 48px;
-
+                margin-bottom: 18px;
+                font-size: clamp(42px, 7vw, 58px);
                 letter-spacing: -2px;
             }
 
 
-            .brand-tagline {
-                font-size: 19px;
-
-                margin-left: auto;
+            .brand-tagline,
+            .brand-description {
                 margin-right: auto;
+                margin-left: auto;
+            }
+
+
+            .brand-tagline {
+                font-size: clamp(18px, 3vw, 22px);
             }
 
 
             .brand-description {
-                margin-left: auto;
-                margin-right: auto;
+                margin-bottom: 26px;
             }
 
 
@@ -727,15 +703,14 @@
 
 
             .login-side {
-                width: 100%;
-
-                min-height: auto;
-
-                padding: 40px 25px 50px;
-
+                padding: 42px 32px 56px;
+                border-top: 1px solid #202020;
                 border-left: none;
+            }
 
-                border-top: 1px solid #24252d;
+
+            .login-wrapper {
+                max-width: 480px;
             }
 
         }
@@ -745,42 +720,73 @@
            SMALL PHONE
         ========================================= */
 
-        @media (max-width: 420px) {
+        @media (max-width: 520px) {
 
             .brand-side {
-                padding: 38px 20px 32px;
+                padding: 30px 22px 24px;
+            }
+
+
+            .brand-logo {
+                width: 54px;
+                height: 54px;
+                margin-bottom: 14px;
             }
 
 
             .brand-name {
-                font-size: 42px;
+                margin-bottom: 12px;
+                font-size: 38px;
             }
 
 
             .brand-tagline {
+                margin-bottom: 0;
                 font-size: 17px;
             }
 
 
+            .brand-description,
             .brand-features {
-                flex-direction: column;
-
-                align-items: stretch;
-            }
-
-
-            .feature {
-                justify-content: center;
+                display: none;
             }
 
 
             .login-side {
-                padding: 32px 20px 40px;
+                padding: 32px 22px 44px;
+            }
+
+
+            .login-header {
+                margin-bottom: 26px;
+            }
+
+
+            .login-header h1 {
+                font-size: 30px;
+            }
+
+
+            .form-group {
+                margin-bottom: 18px;
             }
 
 
             .social-auth {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+
+            .social-button {
+                gap: 7px;
+                padding: 0 8px;
+                font-size: 13px;
+            }
+
+
+            .login-footer {
+                margin-top: 32px;
             }
 
         }

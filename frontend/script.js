@@ -17,6 +17,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const $$ = (selector, parent = document) =>
         Array.from(parent.querySelectorAll(selector));
 
+    const CONFIG = Object.freeze({
+        allowedMediaProtocols: Object.freeze(["http:", "https:"]),
+        countFormatting: Object.freeze({
+            millionThreshold: 1000000,
+            thousandThreshold: 1000,
+            decimalPlaces: 1
+        }),
+        time: Object.freeze({
+            millisecondsPerMinute: 60000,
+            millisecondsPerHour: 3600000,
+            millisecondsPerDay: 86400000,
+            minutesPerHour: 60,
+            hoursPerDay: 24,
+            daysPerWeek: 7,
+            shareLifetimeHours: 24,
+            updateIntervalMs: 60000
+        }),
+        previewLengths: Object.freeze({
+            comment: 40,
+            share: 50
+        })
+    });
+
 
     /* =========================================================
        DOM REFERENCES
@@ -99,9 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const parsedURL = new URL(url, window.location.origin);
 
-            const allowedProtocols = ["http:", "https:"];
-
-            if (!allowedProtocols.includes(parsedURL.protocol)) {
+            if (!CONFIG.allowedMediaProtocols.includes(parsedURL.protocol)) {
                 return "";
             }
 
@@ -123,12 +144,16 @@ document.addEventListener("DOMContentLoaded", () => {
             return "0";
         }
 
-        if (number >= 1000000) {
-            return `${(number / 1000000).toFixed(1)}M`;
+        if (number >= CONFIG.countFormatting.millionThreshold) {
+            return `${(
+                number / CONFIG.countFormatting.millionThreshold
+            ).toFixed(CONFIG.countFormatting.decimalPlaces)}M`;
         }
 
-        if (number >= 1000) {
-            return `${(number / 1000).toFixed(1)}k`;
+        if (number >= CONFIG.countFormatting.thousandThreshold) {
+            return `${(
+                number / CONFIG.countFormatting.thousandThreshold
+            ).toFixed(CONFIG.countFormatting.decimalPlaces)}k`;
         }
 
         return Math.round(number).toString();
@@ -151,23 +176,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const now = Date.now();
         const diffMs = Math.max(0, now - timestamp);
 
-        const diffMins = Math.floor(diffMs / 60000);
-        const diffHours = Math.floor(diffMs / 3600000);
-        const diffDays = Math.floor(diffMs / 86400000);
+        const diffMins = Math.floor(
+            diffMs / CONFIG.time.millisecondsPerMinute
+        );
+        const diffHours = Math.floor(
+            diffMs / CONFIG.time.millisecondsPerHour
+        );
+        const diffDays = Math.floor(
+            diffMs / CONFIG.time.millisecondsPerDay
+        );
 
         if (diffMins < 1) {
             return "just now";
         }
 
-        if (diffMins < 60) {
+        if (diffMins < CONFIG.time.minutesPerHour) {
             return `${diffMins}m ago`;
         }
 
-        if (diffHours < 24) {
+        if (diffHours < CONFIG.time.hoursPerDay) {
             return `${diffHours}h ago`;
         }
 
-        if (diffDays < 7) {
+        if (diffDays < CONFIG.time.daysPerWeek) {
             return `${diffDays}d ago`;
         }
 
@@ -185,7 +216,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const expiryTime =
-            date.getTime() + 24 * 60 * 60 * 1000;
+            date.getTime() +
+            CONFIG.time.shareLifetimeHours *
+                CONFIG.time.millisecondsPerHour;
 
         const diffMs = expiryTime - Date.now();
 
@@ -193,18 +226,22 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Expired";
         }
 
-        const diffMins = Math.floor(diffMs / 60000);
-        const diffHours = Math.floor(diffMs / 3600000);
+        const diffMins = Math.floor(
+            diffMs / CONFIG.time.millisecondsPerMinute
+        );
+        const diffHours = Math.floor(
+            diffMs / CONFIG.time.millisecondsPerHour
+        );
 
         if (diffMins < 1) {
             return "Expires now";
         }
 
-        if (diffMins < 60) {
+        if (diffMins < CONFIG.time.minutesPerHour) {
             return `Expires in ${diffMins}m`;
         }
 
-        if (diffHours < 24) {
+        if (diffHours < CONFIG.time.hoursPerDay) {
             return `Expires in ${diffHours}h`;
         }
 
@@ -361,7 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `
                     <div
                         class="post-type-badge expiry-badge"
-                        title="This share expires in 24 hours"
+                        title="This share expires in ${CONFIG.time.shareLifetimeHours} hours"
                         data-expiry-post-id="${post.id}"
                     >
                         <i data-lucide="clock-3" aria-hidden="true"></i>
@@ -742,8 +779,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const preview =
-            post.text.length > 40
-                ? `${post.text.substring(0, 40)}...`
+            post.text.length > CONFIG.previewLengths.comment
+                ? `${post.text.substring(0, CONFIG.previewLengths.comment)}...`
                 : post.text;
 
         alert(
@@ -766,8 +803,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const preview =
-            post.text.length > 50
-                ? `${post.text.substring(0, 50)}...`
+            post.text.length > CONFIG.previewLengths.share
+                ? `${post.text.substring(0, CONFIG.previewLengths.share)}...`
                 : post.text;
 
         const shareText =
@@ -1235,7 +1272,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(() => {
         updateDynamicTimestamps();
         updateExpiryBadges();
-    }, 60000);
+    }, CONFIG.time.updateIntervalMs);
 
 
     /* =========================================================
