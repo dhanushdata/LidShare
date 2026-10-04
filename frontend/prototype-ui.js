@@ -20,11 +20,20 @@ document.addEventListener("DOMContentLoaded", () => {
         searchType: "all",
         notificationsFilter: "all",
         posts: [],
+        followedLids: new Set(),
+        expandedLidCaptions: new Set(),
+        selectedLongLidId: null,
+        expandedLongLidDescriptions: new Set(),
+        savedLongLids: new Set(),
+        followedLongLidCreators: new Set(),
+        longLidLikes: new Map(),
+        activeLongLidMenu: false,
         selectedFile: null,
         selectedFileUrl: null,
         pendingDraft: null,
         returnFocus: null
     };
+    let longLidFullscreenTransition = false;
 
     const currentUser = {
         displayName: "Your Name",
@@ -258,7 +267,550 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getPostType(post) {
-        return post.type === "long-lid" ? "long-lid" : (post.type || "share");
+        return post.type === "long-lid" || post.type === "long_lid"
+            ? "long-lid"
+            : (post.type || "share");
+    }
+
+    const longLidDemoPreviews = [
+        {
+            id: "long-lid-demo-1",
+            type: "long-lid",
+            title: "A Quiet Morning in the Mountains",
+            description: "A sample Long Lid preview. Video details and the complete description will be available when creator content is connected.",
+            author: "Alex Wong",
+            username: "@alexwong",
+            avatar: "https://i.pravatar.cc/100?img=12",
+            thumbnail_url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=80",
+            duration: "28:16",
+            views: 6400,
+            likes: 482,
+            comments: 37,
+            shares: 18,
+            created_at: new Date(Date.now() - 86400000 * 3),
+            demoPreview: true
+        },
+        {
+            id: "long-lid-demo-2",
+            type: "long-lid",
+            title: "Inside a Small Ceramic Studio",
+            description: "A sample Long Lid preview. Video details and the complete description will be available when creator content is connected.",
+            author: "Maya Patel",
+            username: "@mayap",
+            avatar: "https://i.pravatar.cc/100?img=32",
+            thumbnail_url: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80",
+            duration: "36:42",
+            views: 12800,
+            likes: 936,
+            comments: 82,
+            shares: 24,
+            created_at: new Date(Date.now() - 86400000 * 6),
+            demoPreview: true
+        }
+    ];
+
+    function toLongLidRecord(post) {
+        const author = post.author && typeof post.author === "object"
+            ? post.author
+            : {};
+        const mediaType = post.media_type || post.mediaType;
+        const title = String(post.title || post.text || post.caption || "Untitled Long Lid");
+        const createdAt = post.created_at || post.timestamp;
+        const views = post.stats?.views ?? post.views ?? null;
+        const videoURL = safeMediaURL(post.video_url ||
+            (mediaType === "video" ? post.media_url : ""));
+        return {
+            ...post,
+            id: post.id,
+            type: "long-lid",
+            title,
+            description: String(post.description || post.summary ||
+                "This Long Lid is a prototype preview. A full description will be available when creator details are connected."),
+            video_url: videoURL,
+            thumbnail_url: safeMediaURL(post.thumbnail_url || post.thumbnail || post.image),
+            author: {
+                name: String(author.display_name || author.name ||
+                    (typeof post.author === "string" ? post.author : "Creator unavailable")),
+                username: String(author.username || post.username || "").replace(/^@/, "")
+            },
+            avatar: safeMediaURL(post.avatar || author.avatar),
+            duration: formatLongLidDuration(post.duration),
+            views,
+            likes: post.stats?.likes ?? post.likes ?? null,
+            comments: post.stats?.comments ?? post.comments ?? null,
+            shares: post.stats?.shares ?? post.shares ?? null,
+            created_at: createdAt,
+            demoPreview: Boolean(post.demoPreview || !videoURL)
+        };
+    }
+
+    function getLongLids() {
+        const feedLids = state.posts
+            .filter(post => getPostType(post) === "long-lid")
+            .map(toLongLidRecord);
+        const feedIds = new Set(feedLids.map(lid => String(lid.id)));
+        return [
+            ...feedLids,
+            ...longLidDemoPreviews
+                .filter(lid => !feedIds.has(String(lid.id)))
+                .map(toLongLidRecord)
+        ];
+    }
+
+    function formatLongLidViews(value) {
+        const count = value === null || typeof value === "undefined" || value === ""
+            ? NaN
+            : Number(value);
+        if (!Number.isFinite(count)) {
+            return "Views unavailable";
+        }
+        if (count >= 1000000) {
+            return `${(count / 1000000).toFixed(1).replace(/\.0$/, "")}M views`;
+        }
+        if (count >= 1000) {
+            return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}K views`;
+        }
+        return `${Math.round(count)} views`;
+    }
+
+    function formatLongLidCount(value) {
+        const count = value === null || typeof value === "undefined" || value === ""
+            ? NaN
+            : Number(value);
+        if (!Number.isFinite(count)) {
+            return "—";
+        }
+        if (count >= 1000000) {
+            return `${(count / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+        }
+        if (count >= 1000) {
+            return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+        }
+        return String(Math.round(count));
+    }
+
+    function formatLongLidDuration(value) {
+        const numericDuration = typeof value === "number"
+            ? value
+            : (typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN);
+        if (Number.isFinite(numericDuration) && numericDuration >= 0) {
+            const seconds = Math.floor(numericDuration);
+            return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        }
+        return String(value || "45:12");
+    }
+
+    function formatLongLidDate(value) {
+        if (value === null || typeof value === "undefined" || value === "") {
+            return "Date unavailable";
+        }
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+            ? "Date unavailable"
+            : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderLongLidCard(lid, related = false) {
+        const thumbnail = lid.thumbnail_url
+            ? `<img class="long-lid-thumbnail-image" src="${escapeHTML(lid.thumbnail_url)}" alt="" loading="lazy" onerror="this.hidden=true">`
+            : "";
+        return `<button type="button" class="long-lid-card${related ? " related-long-lid-card" : ""}"
+            data-action="open-long-lid" data-long-lid-id="${escapeHTML(lid.id)}">
+            <span class="long-lid-thumbnail">
+                ${thumbnail}
+                <span class="long-lid-thumbnail-shade"></span>
+                <span class="long-lid-play-mark">${icon("play")}</span>
+                <span class="long-lid-duration">${escapeHTML(lid.duration)}</span>
+                <span class="long-lid-preview-tag">${lid.demoPreview ? "Preview only" : "Video"}</span>
+            </span>
+            <span class="long-lid-card-details">
+                <img class="long-lid-avatar" src="${escapeHTML(lid.avatar || "")}" alt="" loading="lazy" onerror="this.hidden=true">
+                <span class="long-lid-card-copy">
+                    <strong class="long-lid-card-title">${escapeHTML(lid.title)}</strong>
+                    <span class="long-lid-card-creator">${escapeHTML(lid.author.name)}</span>
+                    <span class="long-lid-card-meta">${escapeHTML(formatLongLidViews(lid.views))} · ${escapeHTML(formatLongLidDate(lid.created_at))}</span>
+                </span>
+                <span class="long-lid-card-menu" aria-hidden="true">${icon("more-vertical")}</span>
+            </span>
+        </button>`;
+    }
+
+    function renderLongLidPlayer(lid) {
+        if (lid.video_url) {
+            return `<video class="long-lid-video" src="${escapeHTML(lid.video_url)}"
+                ${lid.thumbnail_url ? `poster="${escapeHTML(lid.thumbnail_url)}"` : ""}
+                controls playsinline preload="metadata"
+                aria-label="${escapeHTML(lid.title)}"></video>`;
+        }
+        return `<div class="long-lid-player-placeholder">
+            ${lid.thumbnail_url ? `<img class="long-lid-player-image" src="${escapeHTML(lid.thumbnail_url)}" alt="" loading="lazy" onerror="this.hidden=true">` : ""}
+            <span class="long-lid-player-shade"></span>
+            <span class="long-lid-player-badge">${icon("clapperboard")} Prototype player · no video attached</span>
+            <button type="button" class="long-lid-big-play" data-action="long-lid-play"
+                aria-label="Play video preview">${icon("play")}</button>
+            <span class="long-lid-placeholder-copy">Video preview</span>
+            <div class="long-lid-player-controls">
+                <button type="button" data-action="long-lid-play" aria-label="Play video preview">${icon("play")}</button>
+                <span class="long-lid-scrubber"><span></span></span>
+                <span class="long-lid-player-time">00:00 / ${escapeHTML(lid.duration)}</span>
+                <button type="button" data-action="long-lid-volume" aria-label="Mute">${icon("volume-2")}</button>
+                <button type="button" data-action="long-lid-fullscreen" aria-label="Enter fullscreen">${icon("maximize")}</button>
+                <button type="button" data-action="long-lid-player-menu" aria-label="Player options">${icon("more-horizontal")}</button>
+            </div>
+            <div class="long-lid-player-options" hidden>
+                <span>Playback speed · Preview only</span>
+                <span>Quality · Not connected</span>
+            </div>
+            <span class="long-lid-rotate-hint" hidden>Rotate your phone for fullscreen</span>
+        </div>`;
+    }
+
+    function renderLongLidWatchPage(lid) {
+        const id = String(lid.id);
+        const descriptionExpanded = state.expandedLongLidDescriptions.has(id);
+        const creatorId = lid.author.username || lid.author.name;
+        return `<section class="long-lid-watch-page" aria-label="Long Lid watch page">
+            <button type="button" class="long-lid-back" data-action="back-to-long-lids">
+                ${icon("arrow-left")}<span>Back to Long Lids</span>
+            </button>
+            <div class="long-lid-watch-layout">
+                <div class="long-lid-watch-main">
+                    <div class="long-lid-player" data-long-lid-player>
+                        ${renderLongLidPlayer(lid)}
+                    </div>
+                    <div class="long-lid-watch-info">
+                        <div class="long-lid-watch-creator">
+                            <img class="long-lid-avatar" src="${escapeHTML(lid.avatar || "")}" alt="" onerror="this.hidden=true">
+                            <span class="long-lid-watch-author">
+                                <strong>${escapeHTML(lid.author.name)}</strong>
+                                <span>${escapeHTML(lid.author.username ? `@${lid.author.username}` : "LidShare creator")}</span>
+                            </span>
+                            <button type="button" class="long-lid-follow"
+                                data-action="long-lid-follow" data-creator-id="${escapeHTML(creatorId)}"
+                                aria-pressed="${state.followedLongLidCreators.has(String(creatorId))}">
+                                ${state.followedLongLidCreators.has(String(creatorId)) ? "Following" : "Follow"}
+                            </button>
+                        </div>
+                        <p class="long-lid-watch-meta">${escapeHTML(formatLongLidViews(lid.views))} <span>·</span> ${escapeHTML(formatLongLidDate(lid.created_at))}</p>
+                        <h2 class="long-lid-watch-title">${escapeHTML(lid.title)}</h2>
+                        <div class="long-lid-description-box">
+                            <p class="long-lid-description${descriptionExpanded ? " is-expanded" : ""}"
+                                data-long-lid-description>${escapeHTML(lid.description)}</p>
+                            <button type="button" class="long-lid-description-toggle"
+                                data-action="toggle-long-lid-description" data-long-lid-id="${escapeHTML(id)}"
+                                aria-expanded="${descriptionExpanded}" hidden>
+                                ${descriptionExpanded ? "Show less" : "Show more"}
+                            </button>
+                        </div>
+                        <div class="long-lid-action-row" aria-label="Long Lid actions">
+                            <button type="button" class="long-lid-action${(state.longLidLikes.get(id)?.liked ?? lid.liked) ? " is-liked" : ""}"
+                                data-action="long-lid-like" data-long-lid-id="${escapeHTML(id)}"
+                                aria-pressed="${Boolean(state.longLidLikes.get(id)?.liked ?? lid.liked)}">
+                                ${icon("heart")}<span>${escapeHTML(formatLongLidCount(state.longLidLikes.get(id)?.count ?? lid.likes))}</span>
+                            </button>
+                            <button type="button" class="long-lid-action" data-action="long-lid-comment"
+                                data-long-lid-id="${escapeHTML(id)}">${icon("message-circle")}<span>Comment</span></button>
+                            <button type="button" class="long-lid-action" data-action="long-lid-share"
+                                data-long-lid-id="${escapeHTML(id)}">${icon("share-2")}<span>Share</span></button>
+                            <button type="button" class="long-lid-action${state.savedLongLids.has(id) ? " is-saved" : ""}"
+                                data-action="long-lid-save" data-long-lid-id="${escapeHTML(id)}"
+                                aria-pressed="${state.savedLongLids.has(id)}">${icon("bookmark")}<span>${state.savedLongLids.has(id) ? "Saved" : "Save"}</span></button>
+                            <button type="button" class="long-lid-action" data-action="long-lid-menu"
+                                aria-expanded="${state.activeLongLidMenu}">${icon("more-horizontal")}<span>More</span></button>
+                            <div class="long-lid-action-menu"${state.activeLongLidMenu ? "" : " hidden"}>
+                                <button type="button" data-action="long-lid-report">${icon("flag")}Report Long Lid</button>
+                            </div>
+                        </div>
+                        ${lid.demoPreview ? `<p class="long-lid-prototype-note">Long Lid preview only. No video is playing or uploaded.</p>` : ""}
+                    </div>
+                </div>
+                <aside class="long-lid-related" aria-label="Related Long Lids">
+                    <h2>Related Long Lids</h2>
+                    <div class="long-lid-related-list"></div>
+                </aside>
+            </div>
+        </section>`;
+    }
+
+    function updateLongLidDescriptionControl() {
+        const description = feedContent.querySelector("[data-long-lid-description]");
+        const control = feedContent.querySelector(".long-lid-description-toggle");
+        if (description && control && !description.classList.contains("is-expanded")) {
+            control.hidden = description.scrollHeight <= description.clientHeight + 1;
+        }
+    }
+
+    function renderLongLids() {
+        if (state.activeSection !== "long-lids") {
+            return;
+        }
+        const lids = getLongLids();
+        const selected = lids.find(lid => String(lid.id) === String(state.selectedLongLidId));
+        document.body.classList.toggle("is-long-lid-watching", Boolean(selected));
+        if (selected) {
+            const id = String(selected.id);
+            if (!state.longLidLikes.has(id)) {
+                state.longLidLikes.set(id, {
+                    count: Number(selected.likes) || 0,
+                    liked: Boolean(selected.liked)
+                });
+            }
+            feedContent.innerHTML = renderLongLidWatchPage(selected);
+            const related = feedContent.querySelector(".long-lid-related-list");
+            if (related) {
+                const relatedLids = lids.filter(lid => String(lid.id) !== String(selected.id));
+                related.innerHTML = relatedLids.length
+                    ? relatedLids.map(lid => renderLongLidCard(lid, true)).join("")
+                    : `<p class="long-lid-related-empty">More Long Lids will appear here.</p>`;
+            }
+            window.requestAnimationFrame(updateLongLidDescriptionControl);
+            const player = feedContent.querySelector(".long-lid-player");
+            if (player) {
+                const resetControls = () => {
+                    player.classList.remove("controls-idle");
+                    window.clearTimeout(player.controlsIdleTimeout);
+                    if (document.fullscreenElement === player && !player.querySelector("video")) {
+                        player.controlsIdleTimeout = window.setTimeout(() => {
+                            player.classList.add("controls-idle");
+                        }, 2600);
+                    }
+                };
+                player.addEventListener("pointermove", resetControls);
+                player.addEventListener("click", resetControls);
+            }
+            refreshIcons(feedContent);
+            return;
+        }
+        document.body.classList.remove("is-long-lid-watching");
+        state.selectedLongLidId = null;
+        state.activeLongLidMenu = false;
+        feedContent.innerHTML = `<section class="long-lid-discovery" aria-label="Long Lid discovery">
+            <div class="long-lid-discovery-heading">
+                <div>
+                    <span class="long-lid-eyebrow">${icon("clapperboard")} Long-form video</span>
+                    <h2>Settle in and watch</h2>
+                    <p>Discover stories and videos made for the longer view.</p>
+                </div>
+            </div>
+            <div class="long-lid-grid">${lids.map(lid => renderLongLidCard(lid)).join("")}</div>
+        </section>`;
+        refreshIcons(feedContent);
+    }
+
+    function toLidRecord(post) {
+        const author = post.author && typeof post.author === "object"
+            ? post.author
+            : {};
+        const mediaType = post.media_type || post.mediaType;
+        const videoUrl = safeMediaURL(
+            post.video_url || (mediaType === "video" ? post.media_url : "")
+        );
+        return {
+            id: post.id,
+            type: "lid",
+            author: {
+                display_name: author.display_name || author.name ||
+                    (typeof post.author === "string" ? post.author : "Creator unavailable"),
+                username: String(author.username || post.username || "").replace(/^@/, "")
+            },
+            avatar: safeMediaURL(post.avatar || author.avatar),
+            video_url: videoUrl,
+            preview_url: safeMediaURL(post.thumbnail_url || post.thumbnail || post.image),
+            caption: String(post.caption ?? post.text ?? ""),
+            likes: post.stats?.likes ?? post.likes ?? null,
+            comments: post.stats?.comments ?? post.comments ?? null,
+            shares: post.stats?.shares ?? post.shares ?? null,
+            liked: Boolean(post.liked ?? post.is_liked),
+            created_at: post.created_at || post.timestamp
+        };
+    }
+
+    function renderLid(lid, index) {
+        const captionExpanded = state.expandedLidCaptions.has(String(lid.id));
+        const username = lid.author.username
+            ? (lid.author.username.startsWith("@") ? lid.author.username : `@${lid.author.username}`)
+            : "@creator";
+        const videoMarkup = lid.video_url
+            ? `<video class="lid-video" src="${escapeHTML(lid.video_url)}"
+                ${lid.preview_url ? `poster="${escapeHTML(lid.preview_url)}"` : ""}
+                playsinline muted autoplay loop preload="metadata"
+                aria-label="Lid video by ${escapeHTML(username)}"></video>
+                <span class="lid-media-message" role="status" hidden></span>`
+            : `<div class="lid-preview${lid.preview_url ? " has-preview" : ""}">
+                ${lid.preview_url ? `<img class="lid-preview-image" src="${escapeHTML(lid.preview_url)}" alt="" loading="lazy">` : ""}
+                <div class="lid-preview-copy">
+                    ${icon("film")}
+                    <strong>Prototype video preview</strong>
+                    <span>${lid.preview_url ? "Still image only — video media is not connected." : "No video media is connected for this Lid."}</span>
+                </div>
+            </div>`;
+
+        return `<article class="lid-slide feed-card" data-post-id="${escapeHTML(lid.id)}"
+                data-lid-index="${index}" aria-label="Lid ${index + 1}">
+            <div class="lid-media" data-action="toggle-lid-play" role="group" tabindex="0"
+                aria-label="${lid.video_url ? "Video content" : "Prototype video preview"}">
+                ${videoMarkup}
+                <div class="lid-video-shade" aria-hidden="true"></div>
+                <div class="lid-topline">
+                    <span class="lid-feed-label"><span></span>Lids</span>
+                    <div class="lid-topline-actions">
+                        <span class="lid-feed-mode">For you</span>
+                        <button type="button" class="lid-create-button" data-action="create-content"
+                            data-content-type="lid" aria-label="Create a Lid">
+                            ${icon("plus")}
+                        </button>
+                    </div>
+                </div>
+                ${lid.video_url ? `<div class="lid-progress-track" aria-hidden="true"><span class="lid-progress"></span></div>` : ""}
+                <div class="lid-copy">
+                    <div class="lid-creator">
+                        <img class="lid-avatar" src="${escapeHTML(lid.avatar || "")}"
+                            alt="" loading="lazy" onerror="this.hidden=true">
+                        <strong>${escapeHTML(username)}</strong>
+                        <button type="button" class="lid-follow-button"
+                            data-action="lid-follow" data-post-id="${escapeHTML(lid.id)}"
+                            aria-pressed="${state.followedLids.has(String(lid.id))}">
+                            ${state.followedLids.has(String(lid.id)) ? "Following" : "Follow"}
+                        </button>
+                    </div>
+                    <div class="lid-caption-wrap${captionExpanded ? "" : " is-collapsed"}">
+                        <p class="lid-caption${captionExpanded ? "" : " collapsed"}"
+                            data-lid-caption="${escapeHTML(lid.id)}">${escapeHTML(lid.caption)}</p>
+                        <button type="button" class="lid-caption-toggle" data-action="toggle-lid-caption"
+                            data-post-id="${escapeHTML(lid.id)}" aria-expanded="${captionExpanded}" hidden>
+                            ${captionExpanded ? "Less" : "More"}
+                        </button>
+                    </div>
+                </div>
+                <div class="lid-actions" aria-label="Lid actions">
+                    <button type="button" class="lid-action action-like ${lid.liked ? "liked" : ""}"
+                        data-action="like" data-post-id="${escapeHTML(lid.id)}"
+                        aria-label="${lid.liked ? "Unlike" : "Like"} Lid" aria-pressed="${lid.liked}">
+                        ${icon("heart")}<span class="count">${escapeHTML(formatLidCount(lid.likes))}</span>
+                    </button>
+                    <button type="button" class="lid-action" data-action="comment"
+                        data-post-id="${escapeHTML(lid.id)}" aria-label="Comment on Lid">
+                        ${icon("message-circle")}<span>${escapeHTML(formatLidCount(lid.comments))}</span>
+                    </button>
+                    <button type="button" class="lid-action" data-action="share"
+                        data-post-id="${escapeHTML(lid.id)}" aria-label="Share Lid">
+                        ${icon("share-2")}<span>${escapeHTML(formatLidCount(lid.shares))}</span>
+                    </button>
+                    ${lid.video_url ? `<button type="button" class="lid-action lid-mute"
+                        data-action="toggle-lid-mute" data-post-id="${escapeHTML(lid.id)}"
+                        aria-label="Unmute video" aria-pressed="false">${icon("volume-x")}</button>` : ""}
+                    <button type="button" class="lid-action" data-action="lid-more"
+                        data-post-id="${escapeHTML(lid.id)}" aria-label="More Lid options"
+                        aria-expanded="false">${icon("more-horizontal")}</button>
+                    <div class="lid-more-menu" data-lid-menu="${escapeHTML(lid.id)}" hidden>
+                        <button type="button" data-action="lid-not-interested" data-post-id="${escapeHTML(lid.id)}">Not interested</button>
+                        <button type="button" data-action="lid-report" data-post-id="${escapeHTML(lid.id)}">Report Lid</button>
+                    </div>
+                </div>
+            </div>
+        </article>`;
+    }
+
+    function formatLidCount(value) {
+        const count = Number(value);
+        if (!Number.isFinite(count)) {
+            return "—";
+        }
+        if (count >= 1000000) {
+            return `${(count / 1000000).toFixed(1).replace(/\.0$/, "")}m`;
+        }
+        if (count >= 1000) {
+            return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+        }
+        return String(Math.round(count));
+    }
+
+    function renderLids() {
+        if (state.activeSection !== "lids") {
+            return;
+        }
+        const lids = state.posts.filter(post => getPostType(post) === "lid").map(toLidRecord);
+        feedContent.innerHTML = lids.length
+            ? `<section class="lids-viewer" aria-label="Lids short-video feed">
+                ${lids.map(renderLid).join("")}
+            </section>`
+            : renderEmpty("No Lids to display", "Short videos will appear here when Lid data is available.");
+        refreshIcons(feedContent);
+        feedContent.querySelector(".lids-viewer")?.scrollTo({ top: 0 });
+        window.requestAnimationFrame(updateLidCaptionControls);
+        observeLidVideos();
+        feedContent.querySelectorAll(".lid-video").forEach(video => {
+            video.addEventListener("timeupdate", () => {
+                const progress = video.closest(".lid-media")?.querySelector(".lid-progress");
+                if (progress && video.duration) {
+                    progress.style.width = `${(video.currentTime / video.duration) * 100}%`;
+                }
+            });
+            video.addEventListener("error", () => {
+                const message = video.closest(".lid-media")?.querySelector(".lid-media-message");
+                if (message) {
+                    message.textContent = "Video unavailable. Try another Lid.";
+                    message.hidden = false;
+                }
+            });
+        });
+    }
+
+    function updateLidCaptionControls() {
+        feedContent.querySelectorAll(".lid-caption").forEach(caption => {
+            const toggle = caption.parentElement?.querySelector(".lid-caption-toggle");
+            if (!(toggle instanceof HTMLButtonElement)) {
+                return;
+            }
+            const wasCollapsed = caption.classList.contains("collapsed");
+            if (!wasCollapsed) {
+                caption.classList.add("collapsed");
+            }
+            const hasMore = caption.scrollHeight > caption.clientHeight + 1;
+            if (!wasCollapsed) {
+                caption.classList.remove("collapsed");
+            }
+            toggle.hidden = !hasMore;
+        });
+    }
+
+    window.addEventListener("resize", () => {
+        if (state.activeSection === "lids") {
+            updateLidCaptionControls();
+        }
+    });
+
+    let lidVideoObserver;
+
+    function observeLidVideos() {
+        lidVideoObserver?.disconnect();
+        const videos = feedContent.querySelectorAll(".lid-video");
+        if (!videos.length) {
+            return;
+        }
+        if (!("IntersectionObserver" in window)) {
+            videos.forEach(video => video.play().catch(() => {
+                showToast("Tap a Lid to start its video.");
+            }));
+            return;
+        }
+        lidVideoObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const video = entry.target;
+                if (state.activeSection === "lids" && entry.isIntersecting) {
+                    video.play().catch(() => {
+                        const message = video.closest(".lid-media")?.querySelector(".lid-media-message");
+                        if (message) {
+                            message.textContent = "Tap to play this video.";
+                            message.hidden = false;
+                        }
+                    });
+                } else {
+                    video.pause();
+                }
+            });
+        }, { threshold: 0.65 });
+        videos.forEach(video => lidVideoObserver.observe(video));
     }
 
     function renderSearchResults(query) {
@@ -524,8 +1076,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function openComments(postId) {
-        const post = state.posts.find(item => String(item.id) === String(postId));
+    function openComments(postId, postOverride = null) {
+        const post = postOverride || state.posts.find(item => String(item.id) === String(postId));
         if (!post) {
             openDialog("Comments", renderError("Content unavailable", "This post is not available in the current feed.", "close-dialog"));
             return;
@@ -587,13 +1139,136 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("lidshare:section", event => {
         const section = event.detail?.section;
         if (["home", "shares", "lids", "long-lids", "profile", "messages", "notifications", "search", "saved"].includes(section)) {
+            const dashboard = document.querySelector(".dashboard-container");
+            const createButton = document.querySelector(".feed-header .create-content-button");
+            dashboard?.classList.toggle("is-lids-view", section === "lids");
+            dashboard?.classList.toggle("is-long-lid-view", section === "long-lids");
+            if (createButton) {
+                if (section === "long-lids") {
+                    createButton.dataset.contentType = "long-lid";
+                } else if (createButton.dataset.contentType === "long-lid") {
+                    delete createButton.dataset.contentType;
+                }
+            }
+            document.body.classList.toggle("is-lids-view", section === "lids");
+            document.body.classList.toggle("is-long-lid-view", section === "long-lids");
+            if (section !== "long-lids") {
+                state.selectedLongLidId = null;
+                state.activeLongLidMenu = false;
+                document.body.classList.remove("is-long-lid-watching", "is-long-lid-fullscreen");
+            }
+            if (section !== "lids") {
+                lidVideoObserver?.disconnect();
+            }
             renderSection(section);
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        const media = event.target instanceof Element ? event.target.closest(".lid-media") : null;
+        if (!media || !["Enter", " "].includes(event.key) || event.target.closest("button")) {
+            return;
+        }
+        event.preventDefault();
+        media.click();
+    });
+
+    function syncLongLidFullscreenUI() {
+        const fullscreenElement = document.fullscreenElement;
+        const activePlayer = fullscreenElement instanceof HTMLElement
+            && fullscreenElement.classList.contains("long-lid-player")
+            ? fullscreenElement
+            : null;
+        document.body.classList.toggle("is-long-lid-fullscreen", Boolean(activePlayer));
+        const hint = feedContent.querySelector(".long-lid-rotate-hint");
+        if (hint) {
+            hint.hidden = !activePlayer || !window.matchMedia("(orientation: portrait)").matches;
+        }
+        const player = activePlayer || feedContent.querySelector(".long-lid-player");
+        if (player) {
+            const fullscreenButton = player.querySelector('[data-action="long-lid-fullscreen"]');
+            if (fullscreenButton) {
+                const label = activePlayer ? "Exit fullscreen" : "Enter fullscreen";
+                fullscreenButton.setAttribute("aria-label", label);
+                fullscreenButton.innerHTML = icon(activePlayer ? "minimize" : "maximize");
+                refreshIcons(fullscreenButton);
+            }
+            window.clearTimeout(player.controlsIdleTimeout);
+            player.classList.remove("controls-idle");
+        }
+        if (activePlayer) {
+            activePlayer.controlsIdleTimeout = window.setTimeout(() => {
+                if (document.fullscreenElement === activePlayer) {
+                    activePlayer.classList.add("controls-idle");
+                }
+            }, 2600);
+        }
+    }
+
+    document.addEventListener("fullscreenchange", syncLongLidFullscreenUI);
+
+    async function toggleLongLidFullscreen(player) {
+        if (longLidFullscreenTransition) {
+                return;
+        }
+
+        const isPlayerFullscreen = document.fullscreenElement === player;
+        if (isPlayerFullscreen && typeof document.exitFullscreen !== "function") {
+                showToast("Fullscreen is not available in this browser.");
+                return;
+        }
+        if (!isPlayerFullscreen && typeof player.requestFullscreen !== "function") {
+                showToast("Fullscreen is not available in this browser.");
+                return;
+        }
+
+        longLidFullscreenTransition = true;
+        try {
+                if (isPlayerFullscreen) {
+                    await document.exitFullscreen();
+                } else {
+                    await player.requestFullscreen();
+                }
+        } catch {
+                showToast("Fullscreen is not available in this browser.");
+        } finally {
+                longLidFullscreenTransition = false;
+                syncLongLidFullscreenUI();
+        }
+    }
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") {
+            return;
+        }
+        const fullscreenElement = document.fullscreenElement;
+        if (!(fullscreenElement instanceof HTMLElement)
+                || !fullscreenElement.classList.contains("long-lid-player")) {
+                return;
+        }
+        event.preventDefault();
+        toggleLongLidFullscreen(fullscreenElement);
+    });
+
+    window.addEventListener("orientationchange", () => {
+        if (!document.fullscreenElement?.classList.contains("long-lid-player")) {
+                return;
+        }
+        const hint = feedContent.querySelector(".long-lid-rotate-hint");
+        if (hint) {
+            hint.hidden = !window.matchMedia("(orientation: portrait)").matches;
         }
     });
 
     document.addEventListener("lidshare:feed-rendered", event => {
         if (Array.isArray(event.detail?.posts)) {
             state.posts = event.detail.posts;
+            if (state.activeSection === "lids") {
+                renderLids();
+            }
+            if (state.activeSection === "long-lids") {
+                renderLongLids();
+            }
             if (state.activeSection === "search") {
                 const query = feedContent.querySelector("[data-search-query]")?.value || sidebarSearch?.value || "";
                 renderSearchResults(query);
@@ -731,6 +1406,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!button) {
             return;
         }
+        if (button.matches(".lid-media") && target instanceof Element && target.closest(".lid-actions, .lid-copy")) {
+            return;
+        }
         const action = button.dataset.action;
         if (button.matches("a")) {
             event.preventDefault();
@@ -802,6 +1480,234 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
             case "retry-state":
                 renderSection(state.activeSection);
+                break;
+            case "toggle-lid-play": {
+                const video = button.querySelector(".lid-video");
+                if (video) {
+                    if (video.paused) {
+                        button.setAttribute("aria-label", "Pause video");
+                        video.play().then(() => {
+                            const message = button.querySelector(".lid-media-message");
+                            if (message) {
+                                message.hidden = true;
+                            }
+                        }).catch(() => showToast("This video could not be played."));
+                    } else {
+                        video.pause();
+                        button.setAttribute("aria-label", "Play video");
+                    }
+                }
+                break;
+            }
+            case "open-long-lid": {
+                state.selectedLongLidId = button.dataset.longLidId;
+                state.activeLongLidMenu = false;
+                renderLongLids();
+                feedContent.querySelector(".long-lid-back")?.focus();
+                break;
+            }
+            case "back-to-long-lids":
+                state.selectedLongLidId = null;
+                state.activeLongLidMenu = false;
+                renderLongLids();
+                feedContent.querySelector(".long-lid-grid .long-lid-card")?.focus();
+                break;
+            case "toggle-long-lid-description": {
+                const description = feedContent.querySelector("[data-long-lid-description]");
+                if (!description) {
+                    break;
+                }
+                const expanded = !description.classList.contains("is-expanded");
+                description.classList.toggle("is-expanded", expanded);
+                button.textContent = expanded ? "Show less" : "Show more";
+                button.setAttribute("aria-expanded", String(expanded));
+                button.hidden = false;
+                if (!expanded) {
+                    window.requestAnimationFrame(updateLongLidDescriptionControl);
+                }
+                break;
+            }
+            case "long-lid-play": {
+                const player = button.closest(".long-lid-player");
+                const video = player?.querySelector(".long-lid-video");
+                if (video) {
+                    if (video.paused) {
+                        video.play().catch(() => showToast("This video could not be played."));
+                    } else {
+                        video.pause();
+                    }
+                    break;
+                }
+                showToast("This is a video-player preview. No video is attached.");
+                break;
+            }
+            case "long-lid-volume": {
+                const player = button.closest(".long-lid-player");
+                const video = player?.querySelector(".long-lid-video");
+                if (!video) {
+                    const muted = button.getAttribute("aria-label") === "Mute";
+                    button.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+                    button.innerHTML = icon(muted ? "volume-x" : "volume-2");
+                    refreshIcons(button);
+                    showToast("Volume controls are a player preview.");
+                    break;
+                }
+                video.muted = !video.muted;
+                button.setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+                button.innerHTML = icon(video.muted ? "volume-x" : "volume-2");
+                refreshIcons(button);
+                break;
+            }
+            case "long-lid-fullscreen": {
+                const player = button.closest(".long-lid-player");
+                if (player) {
+                    toggleLongLidFullscreen(player);
+                }
+                break;
+            }
+            case "long-lid-player-menu": {
+                const menu = button.closest(".long-lid-player")?.querySelector(".long-lid-player-options");
+                if (menu) {
+                    menu.hidden = !menu.hidden;
+                    button.setAttribute("aria-expanded", String(!menu.hidden));
+                }
+                break;
+            }
+            case "long-lid-like": {
+                const id = String(button.dataset.longLidId);
+                const current = state.longLidLikes.get(id) || { count: 0, liked: false };
+                const liked = !current.liked;
+                const count = Math.max(0, current.count + (liked ? 1 : -1));
+                state.longLidLikes.set(id, { count, liked });
+                button.classList.toggle("is-liked", liked);
+                button.setAttribute("aria-pressed", String(liked));
+                button.querySelector("span").textContent = formatLongLidCount(count);
+                break;
+            }
+            case "long-lid-comment": {
+                const lid = getLongLids().find(item => String(item.id) === String(button.dataset.longLidId));
+                if (lid) {
+                    openComments(lid.id, { ...lid, text: lid.title });
+                }
+                break;
+            }
+            case "long-lid-share": {
+                const lid = getLongLids().find(item => String(item.id) === String(button.dataset.longLidId));
+                if (lid && typeof navigator.share === "function") {
+                    navigator.share({
+                        title: lid.title,
+                        text: `Watch this Long Lid on LidShare: ${lid.title}`,
+                        url: window.location.href
+                    }).catch(error => {
+                        if (error?.name !== "AbortError") {
+                            console.warn("LidShare Long Lid share failed:", error);
+                            showToast("This Long Lid could not be shared.");
+                        }
+                    });
+                } else {
+                    showToast("Sharing is a prototype interaction. No link was sent.");
+                }
+                break;
+            }
+            case "long-lid-save": {
+                const id = String(button.dataset.longLidId);
+                const saved = !state.savedLongLids.has(id);
+                if (saved) {
+                    state.savedLongLids.add(id);
+                } else {
+                    state.savedLongLids.delete(id);
+                }
+                button.classList.toggle("is-saved", saved);
+                button.setAttribute("aria-pressed", String(saved));
+                button.querySelector("span").textContent = saved ? "Saved" : "Save";
+                break;
+            }
+            case "long-lid-follow": {
+                const id = String(button.dataset.creatorId);
+                const following = !state.followedLongLidCreators.has(id);
+                if (following) {
+                    state.followedLongLidCreators.add(id);
+                } else {
+                    state.followedLongLidCreators.delete(id);
+                }
+                button.textContent = following ? "Following" : "Follow";
+                button.setAttribute("aria-pressed", String(following));
+                break;
+            }
+            case "long-lid-menu": {
+                const menu = feedContent.querySelector(".long-lid-action-menu");
+                if (menu) {
+                    menu.hidden = !menu.hidden;
+                    state.activeLongLidMenu = !menu.hidden;
+                    button.setAttribute("aria-expanded", String(!menu.hidden));
+                }
+                break;
+            }
+            case "long-lid-report":
+                openDialog("Report Long Lid", `<p class="prototype-note">Reporting is not connected. No report will be sent.</p>`);
+                break;
+            case "toggle-lid-caption": {
+                const wrapper = button.closest(".lid-caption-wrap");
+                const caption = wrapper?.querySelector(".lid-caption");
+                if (!(caption instanceof HTMLElement) || !wrapper) {
+                    break;
+                }
+                const id = String(button.dataset.postId);
+                const expanded = !state.expandedLidCaptions.has(id);
+                if (expanded) {
+                    state.expandedLidCaptions.add(id);
+                    caption.classList.remove("collapsed");
+                    wrapper.classList.remove("is-collapsed");
+                } else {
+                    state.expandedLidCaptions.delete(id);
+                    caption.classList.add("collapsed");
+                    wrapper.classList.add("is-collapsed");
+                }
+                button.textContent = expanded ? "Less" : "More";
+                button.setAttribute("aria-expanded", String(expanded));
+                break;
+            }
+            case "toggle-lid-mute": {
+                const video = button.closest(".lid-slide")?.querySelector(".lid-video");
+                if (video) {
+                    video.muted = !video.muted;
+                    button.setAttribute("aria-pressed", String(!video.muted));
+                    button.setAttribute("aria-label", video.muted ? "Unmute video" : "Mute video");
+                    button.innerHTML = icon(video.muted ? "volume-x" : "volume-2");
+                    refreshIcons(button);
+                }
+                break;
+            }
+            case "lid-follow": {
+                const id = String(button.dataset.postId);
+                const following = !state.followedLids.has(id);
+                if (following) {
+                    state.followedLids.add(id);
+                } else {
+                    state.followedLids.delete(id);
+                }
+                button.textContent = following ? "Following" : "Follow";
+                button.setAttribute("aria-pressed", String(following));
+                break;
+            }
+            case "lid-more": {
+                const menu = button.closest(".lid-slide")?.querySelector(".lid-more-menu");
+                const opening = menu?.hidden;
+                feedContent.querySelectorAll(".lid-more-menu").forEach(item => { item.hidden = true; });
+                feedContent.querySelectorAll('[data-action="lid-more"]').forEach(item => item.setAttribute("aria-expanded", "false"));
+                if (menu && opening) {
+                    menu.hidden = false;
+                    button.setAttribute("aria-expanded", "true");
+                }
+                break;
+            }
+            case "lid-not-interested":
+                button.closest(".lid-more-menu").hidden = true;
+                showToast("This preference is only a local prototype interaction.");
+                break;
+            case "lid-report":
+                button.closest(".lid-more-menu").hidden = true;
+                openDialog("Report Lid", `<p class="prototype-note">Reporting is not connected. No report will be sent.</p>`);
                 break;
             case "retry-comments": {
                 const postId = dialogRoot.querySelector("dialog")?.dataset.postId;
