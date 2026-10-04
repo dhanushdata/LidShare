@@ -159,6 +159,17 @@ document.addEventListener("DOMContentLoaded", () => {
         return Math.round(number).toString();
     }
 
+    function formatOptionalCount(value) {
+        if (value === null || typeof value === "undefined" || value === "") {
+            return "—";
+        }
+
+        const number = Number(value);
+        return Number.isFinite(number)
+            ? formatCount(number)
+            : "—";
+    }
+
 
     /* =========================================================
        DATE / TIME HELPERS
@@ -345,7 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
             timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
             type: "lid",
             text: "Quick tutorial: How to master the 3-point photography lighting setup",
-            image: "https://images.unsplash.com/photo-1606986628025-35d57e735ae0?auto=format&fit=crop&w=1000&q=80",
+            image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80",
             likes: 1200,
             comments: 67,
             shares: 34,
@@ -376,17 +387,59 @@ document.addEventListener("DOMContentLoaded", () => {
         return labels[type] || "Post";
     }
 
+    function normalizePost(post) {
+        const author = post.author && typeof post.author === "object"
+            ? post.author
+            : {};
+        const stats = post.stats && typeof post.stats === "object"
+            ? post.stats
+            : {};
+        const mediaURL = post.media_url || post.image || "";
+        const mediaType =
+            post.media_type ||
+            post.mediaType ||
+            (post.media_url && post.type !== "share" ? "video" : "image");
+        const username = author.username || post.username || "";
+
+        return {
+            ...post,
+            id: post.id,
+            type: post.type || "share",
+            author: author.display_name || author.name ||
+                (typeof post.author === "string" ? post.author : "Author unavailable"),
+            username: username
+                ? (String(username).startsWith("@") ? username : `@${username}`)
+                : "",
+            avatar: post.avatar || author.avatar || "",
+            timestamp: post.created_at || post.timestamp,
+            text: post.caption ?? post.text ?? "",
+            image: post.image || post.thumbnail_url || post.thumbnail ||
+                (mediaType === "image" ? mediaURL : ""),
+            media_url: mediaURL,
+            media_type: mediaType,
+            thumbnail_url: post.thumbnail_url || post.thumbnail || post.image || "",
+            likes: stats.likes ?? post.likes ?? null,
+            comments: stats.comments ?? post.comments ?? null,
+            shares: stats.shares ?? post.shares ?? null,
+            views: stats.views ?? post.views ?? null,
+            liked: post.liked ?? post.is_liked ?? false
+        };
+    }
+
 
     /* =========================================================
        POST CARD TEMPLATE
        ========================================================= */
 
     function createPostHTML(post) {
+        post = normalizePost(post);
         const avatarURL =
             safeMediaURL(post.avatar) ||
             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23202020'/%3E%3C/svg%3E";
 
-        const imageURL = safeMediaURL(post.image);
+        const mediaURL = safeMediaURL(post.media_url || post.image);
+        const isVideo = post.media_type === "video";
+        const posterURL = safeMediaURL(post.thumbnail_url || post.image);
 
         const escapedAuthor = escapeHTML(post.author);
         const escapedUsername = escapeHTML(post.username);
@@ -411,16 +464,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 `;
 
-        const mediaHTML = imageURL
+        const mediaHTML = mediaURL
             ? `
-                <div class="media-box">
-                    <img
-                        src="${escapeHTML(imageURL)}"
-                        alt="Post media"
-                        class="post-img"
-                        loading="lazy"
-                        decoding="async"
-                    >
+                <div class="media-box" aria-busy="true">
+                    ${isVideo
+                        ? `<video src="${escapeHTML(mediaURL)}" class="post-video" controls playsinline preload="metadata" aria-label="${escapeHTML(`${getPostTypeLabel(post.type)} video`)}" ${posterURL ? `poster="${escapeHTML(posterURL)}"` : ""}>Your browser does not support embedded video.</video>`
+                        : `<img src="${escapeHTML(mediaURL)}" alt="Post media" class="post-img" loading="lazy" decoding="async">`}
                 </div>
             `
             : "";
@@ -486,7 +535,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ></i>
 
                         <span class="count">
-                            ${escapeHTML(formatCount(post.likes))}
+                            ${escapeHTML(formatOptionalCount(post.likes))}
                         </span>
                     </button>
 
@@ -499,7 +548,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         data-post-id="${escapeHTML(post.id)}"
                     >
                         <i data-lucide="message-square"></i>
-                        <span>${escapeHTML(post.comments)}</span>
+                        <span>${escapeHTML(formatOptionalCount(post.comments))}</span>
                     </button>
 
 
@@ -511,7 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         data-post-id="${escapeHTML(post.id)}"
                     >
                         <i data-lucide="share-2"></i>
-                        <span>${escapeHTML(post.shares)}</span>
+                        <span>${escapeHTML(formatOptionalCount(post.shares))}</span>
                     </button>
 
 
@@ -522,7 +571,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         title="Views"
                     >
                         <i data-lucide="eye"></i>
-                        <span>${escapeHTML(formatCount(post.views))}</span>
+                        <span>${escapeHTML(formatOptionalCount(post.views))}</span>
                     </button>
 
                 </div>
@@ -588,6 +637,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 </section>
             `;
 
+            document.dispatchEvent(
+                new CustomEvent("lidshare:feed-rendered", {
+                    detail: { posts: postsData }
+                })
+            );
             refreshIcons();
             return;
         }
@@ -597,6 +651,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map(createPostHTML)
                 .join("");
 
+        document.dispatchEvent(
+            new CustomEvent("lidshare:feed-rendered", {
+                detail: { posts: postsData }
+            })
+        );
         refreshIcons();
     }
 
@@ -777,15 +836,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!post) {
             return;
         }
-
-        const preview =
-            post.text.length > CONFIG.previewLengths.comment
-                ? `${post.text.substring(0, CONFIG.previewLengths.comment)}...`
-                : post.text;
-
-        alert(
-            `Comments on "${preview}"\n\n` +
-            "Feature coming soon!"
+        document.dispatchEvent(
+            new CustomEvent("lidshare:comments", {
+                detail: { postId: post.id }
+            })
         );
     }
 
@@ -925,61 +979,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =========================================================
-       MESSAGE SEARCH
-       ========================================================= */
-
-    if (searchInput) {
-        searchInput.addEventListener(
-            "input",
-            event => {
-                const query =
-                    event.target.value
-                        .trim()
-                        .toLowerCase();
-
-                $$(".message-item").forEach(
-                    message => {
-                        const name =
-                            $("h5", message)
-                                ?.textContent
-                                .toLowerCase() || "";
-
-                        const text =
-                            $("p", message)
-                                ?.textContent
-                                .toLowerCase() || "";
-
-                        const matches =
-                            !query ||
-                            name.includes(query) ||
-                            text.includes(query);
-
-                        message.style.display =
-                            matches ? "flex" : "none";
-                    }
-                );
-            }
-        );
-    }
-
-
-    /* =========================================================
        NAVIGATION
        ========================================================= */
 
-    const desktopNavItems =
-        $$(".nav-item");
-
-    const mobileNavItems =
-        $$(".mobile-nav-item");
-    const headerMessageButtons =
-        $$(".header-message-button");
-
-    const allNavItems = [
-        ...desktopNavItems,
-        ...mobileNavItems,
-        ...headerMessageButtons
-    ];
+    const allNavItems =
+        $$("[data-section]");
     const mobileShortcuts =
         $("#mobileSectionShortcuts");
 
@@ -998,7 +1002,29 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (feedHeader) {
-            feedHeader.hidden = section === "profile";
+            feedHeader.hidden = false;
+
+            const titles = {
+                home: "Home Feed",
+                shares: "Shares",
+                lids: "Lids",
+                "long-lids": "Long Lids",
+                profile: "Profile",
+                saved: "Saved",
+                messages: "Messages",
+                notifications: "Notifications",
+                search: "Search"
+            };
+
+            const heading = $("h1", feedHeader);
+            if (heading) {
+                heading.textContent = titles[section] || "Home Feed";
+            }
+
+            const sortControl = $(".sort-select", feedHeader);
+            if (sortControl) {
+                sortControl.hidden = !["home", "shares", "lids", "long-lids"].includes(section);
+            }
         }
 
         allNavItems.forEach(item => {
@@ -1077,64 +1103,50 @@ document.addEventListener("DOMContentLoaded", () => {
         switch (section) {
 
             case "home":
-                renderFeed(
-                    postsData,
-                    sortDropdown?.value || "newest"
-                );
-
-                feed.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
-                break;
-
-
             case "shares":
-                filterFeed("share");
-                break;
-
-
             case "lids":
-                filterFeed("lid");
-                break;
-
+            case "long-lids":
+                document.dispatchEvent(
+                    new CustomEvent("lidshare:section", {
+                        detail: { section }
+                    })
+                );
+                return;
 
             case "messages":
-                renderEmptySection({
-                    title: "Messages",
-                    description:
-                        "Connect and chat with other LidShare users.",
-                    icon: "message-circle",
-                    heading: "Your Messages",
-                    message:
-                        "Your conversations will appear here."
-                });
-                break;
-
-
-            case "long-lids":
-                filterFeed("long-lid");
-                break;
-
-
             case "profile":
-                renderEmptySection({
-                    title: "Profile",
-                    description:
-                        "Manage your LidShare profile and content.",
-                    icon: "user-round",
-                    heading: "Your Profile",
-                    message:
-                        "Your posts, Lids, Shares, followers and account information will appear here."
-                });
-                break;
-
+            case "saved":
+            case "notifications":
+            case "search":
+                document.dispatchEvent(
+                    new CustomEvent("lidshare:section", {
+                        detail: { section }
+                    })
+                );
+                return;
 
             default:
                 renderFeed(postsData);
                 break;
         }
     }
+
+    document.addEventListener("lidshare:feed-ready", event => {
+        const section = event.detail?.section;
+        if (section === "home") {
+            renderFeed(
+                postsData,
+                sortDropdown?.value || "newest"
+            );
+            feed.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (["shares", "lids", "long-lids"].includes(section)) {
+            filterFeed({
+                shares: "share",
+                lids: "lid",
+                "long-lids": "long-lid"
+            }[section]);
+        }
+    });
 
 
     /* =========================================================
@@ -1282,6 +1294,12 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeSidebar();
 
     updateActiveNavigation("home");
+
+    document.dispatchEvent(
+        new CustomEvent("lidshare:feed-rendered", {
+            detail: { posts: postsData }
+        })
+    );
 
     renderFeed(
         postsData,

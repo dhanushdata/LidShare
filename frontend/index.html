@@ -224,9 +224,7 @@
 
                 </a>
 
-
             </nav>
-
 
             <section
                 class="sidebar-shortcuts"
@@ -242,7 +240,12 @@
 
                     <h3>Shares</h3>
 
-                    <a href="#" class="sidebar-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="share"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Share</span>
                     </a>
@@ -271,7 +274,12 @@
                     hidden
                 >
 
-                    <a href="#" class="sidebar-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="lid"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Lid</span>
                     </a>
@@ -285,7 +293,12 @@
                     hidden
                 >
 
-                    <a href="#" class="sidebar-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="long-lid"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Long Lid</span>
                     </a>
@@ -517,7 +530,8 @@
 
                 <button
                     type="button"
-                    class="header-action-button"
+                    class="header-action-button header-search-button"
+                    data-section="search"
                     aria-label="Search LidShare"
                     title="Search LidShare"
                 >
@@ -527,6 +541,16 @@
                         aria-hidden="true"
                     ></i>
 
+                </button>
+
+                <button
+                    type="button"
+                    class="header-action-button header-notifications-button"
+                    data-section="notifications"
+                    aria-label="Notifications"
+                    title="Notifications"
+                >
+                    <i data-lucide="bell" aria-hidden="true"></i>
                 </button>
 
             </div>
@@ -555,6 +579,15 @@
 
 
                 <div class="feed-controls">
+
+                    <button
+                        type="button"
+                        class="create-content-button"
+                        data-action="create-content"
+                    >
+                        <i data-lucide="plus" aria-hidden="true"></i>
+                        <span>Create</span>
+                    </button>
 
                     <label
                         for="sortBy"
@@ -599,7 +632,12 @@
                     data-shortcuts-section="shares"
                 >
 
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item mobile-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="share"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Share</span>
                     </a>
@@ -627,7 +665,12 @@
                     data-shortcuts-section="lids"
                 >
 
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item mobile-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="lid"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Lid</span>
                     </a>
@@ -640,7 +683,12 @@
                     data-shortcuts-section="long-lids"
                 >
 
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
+                    <a
+                        href="#"
+                        class="sidebar-shortcut-item mobile-shortcut-item"
+                        data-action="create-content"
+                        data-content-type="long-lid"
+                    >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Long Lid</span>
                     </a>
@@ -710,6 +758,7 @@
                         id="sidebarSearch"
                         name="search"
                         placeholder="Search LidShare..."
+                        aria-label="Search people and content"
                         autocomplete="off"
                         spellcheck="false"
                     >
@@ -731,6 +780,16 @@
                     ></i>
 
                 </a>
+
+                <button
+                    type="button"
+                    class="header-action-button header-notifications-button"
+                    data-section="notifications"
+                    aria-label="Notifications"
+                    title="Notifications"
+                >
+                    <i data-lucide="bell" aria-hidden="true"></i>
+                </button>
 
             </section>
 
@@ -829,6 +888,8 @@
 
     </div>
 
+    <div id="dialog-root"></div>
+
 
 
     <!-- =========================================
@@ -917,7 +978,6 @@
 
         </a>
 
-
         <a
             href="#"
             class="mobile-nav-item"
@@ -953,6 +1013,10 @@
         3. JavaScript remains separate from the HTML document.
     -->
 
+    <script
+        src="prototype-ui.js"
+        defer
+    ></script>
     <script
         src="script.js"
         defer
