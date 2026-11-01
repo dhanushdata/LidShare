@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "LidShare",
+    "slug": "lidshare",
+    "scheme": "lidshare",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/branding/lidshare-icon.png",
+    "splash": {
+      "backgroundColor": "#050505"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.lidshare.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/branding/lidshare-icon.png",
+        "backgroundColor": "#050505"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/branding/lidshare-icon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

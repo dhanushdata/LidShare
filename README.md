@@ -91,6 +91,12 @@ The frontend is **AI-assisted**, with AI development tools being used to acceler
 
 AI assistance is used as a development aid rather than a replacement for engineering decisions. The frontend is reviewed, modified, and integrated as the project evolves.
 
+### Frontend migration scaffold
+
+A root-level Expo application is being introduced for Android and responsive web using React Native, TypeScript, Expo Router, TanStack Query, and Zod. The existing `frontend/` prototype and `branding/` source assets are retained as references; the Expo app uses its own copy of the app icon under `assets/branding/`.
+
+The initial scaffold provides route and responsive-navigation foundations only. Feature behavior will be migrated in later approved phases. Start the development server with `npm start`, or use `npm run web` for web and `npm run android` for Android.
+
 ## Backend
 
 The planned backend architecture is based on:
