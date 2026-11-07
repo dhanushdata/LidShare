@@ -2,24 +2,26 @@ import { useState, type PropsWithChildren } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, usePathname, type Href } from "expo-router";
+import { MaterialIcons } from "@expo/vector-icons";
 import { colors, layout, spacing } from "@/design-system/tokens";
 import { useResponsiveLayout } from "@/design-system/useResponsiveLayout";
 
 type NavigationItem = {
   label: string;
   href: Href;
+  icon: keyof typeof MaterialIcons.glyphMap;
 };
 
 const navigationItems = [
-  { label: "Home", href: "/" },
-  { label: "Lids", href: "/lids" },
-  { label: "Long Lids", href: "/long-lids" },
-  { label: "Shares", href: "/shares" },
-  { label: "Search", href: "/search" },
-  { label: "Notifications", href: "/notifications" },
-  { label: "Create", href: "/upload" },
-  { label: "Profile", href: "/profiles/demo" },
-  { label: "Settings", href: "/settings" },
+  { label: "Home", href: "/", icon: "home" },
+  { label: "Lids", href: "/lids", icon: "play-arrow" },
+  { label: "Long Lids", href: "/long-lids", icon: "movie" },
+  { label: "Shares", href: "/shares", icon: "schedule" },
+  { label: "Search", href: "/search", icon: "search" },
+  { label: "Notifications", href: "/notifications", icon: "notifications-none" },
+  { label: "Create", href: "/upload", icon: "add-box" },
+  { label: "Profile", href: "/profiles/demo", icon: "person-outline" },
+  { label: "Settings", href: "/settings", icon: "settings" },
 ] as const satisfies readonly NavigationItem[];
 
 const mobileItems = navigationItems.slice(0, 4);
@@ -83,6 +85,7 @@ export function AppNavigation({ children }: PropsWithChildren) {
               />
               <NavButton
                 active={moreOpen || navigationItems.slice(4).some(item => isActive(pathname, item.href))}
+                icon="more-horiz"
                 label="More"
                 onPress={() => setMoreOpen(open => !open)}
               />
@@ -122,6 +125,7 @@ function NavigationList({
     <NavButton
       key={String(item.href)}
       active={isActive(pathname, item.href)}
+      icon={item.icon}
       label={item.label}
       onPress={() => {
         onNavigate?.();
@@ -149,11 +153,13 @@ function NavigationList({
 
 function NavButton({
   active,
+  icon,
   label,
   onPress,
   vertical = false,
 }: {
   active: boolean;
+  icon: keyof typeof MaterialIcons.glyphMap;
   label: string;
   onPress: () => void;
   vertical?: boolean;
@@ -171,7 +177,20 @@ function NavButton({
         pressed && styles.pressedNavButton,
       ]}
     >
-      <Text style={[styles.navLabel, active && styles.activeNavLabel]}>
+      <MaterialIcons
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        name={icon}
+        size={20}
+        style={[styles.navIcon, active && styles.activeNavIcon]}
+      />
+      <Text
+        style={[
+          styles.navLabel,
+          !vertical && styles.horizontalNavLabel,
+          active && styles.activeNavLabel,
+        ]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -255,13 +274,22 @@ const styles = StyleSheet.create({
     minHeight: 42,
     justifyContent: "center",
     alignItems: "center",
+    flexDirection: "column",
+    gap: spacing.xs,
     paddingHorizontal: spacing.md,
     borderRadius: 12,
   },
   verticalNavButton: {
+    flexDirection: "row",
     alignItems: "flex-start",
     minHeight: 46,
     paddingHorizontal: spacing.md,
+  },
+  navIcon: {
+    color: colors.textSecondary,
+  },
+  activeNavIcon: {
+    color: colors.accent,
   },
   activeNavButton: {
     backgroundColor: colors.accentSoft,
@@ -276,6 +304,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
     fontWeight: "500",
+  },
+  horizontalNavLabel: {
+    fontSize: 11,
   },
   activeNavLabel: {
     color: colors.accent,
