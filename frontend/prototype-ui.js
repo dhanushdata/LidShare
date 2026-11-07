@@ -80,15 +80,6 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>`;
     }
 
-    function renderCommentSkeleton() {
-        return `<div class="comment-loading" role="status" aria-label="Loading comments">
-            ${Array.from({ length: 3 }, () => `<div class="comment-loading-row" aria-hidden="true">
-                <span class="skeleton-line skeleton-avatar"></span>
-                <span class="comment-loading-copy"><span class="skeleton-line"></span><span class="skeleton-line short"></span></span>
-            </div>`).join("")}
-        </div>`;
-    }
-
     function renderError(title, message, action = "retry-state") {
         const actionLabel = action === "close-dialog" ? "Close" : "Try again";
         return `<section class="section-view">
@@ -104,49 +95,74 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderSkeleton(kind = "feed") {
-        if (kind === "messages") {
-            return `<div class="messages-layout is-loading" role="status" aria-label="Loading messages">
-                ${Array.from({ length: 4 }, () => `<div class="conversation-skeleton" aria-hidden="true">
-                    <span></span><div><span></span><span></span></div>
-                </div>`).join("")}
+        const line = (modifier = "") =>
+            `<span class="skeleton-shape skeleton-line${modifier ? ` ${modifier}` : ""}"></span>`;
+        const avatar = (modifier = "") =>
+            `<span class="skeleton-shape skeleton-avatar${modifier ? ` ${modifier}` : ""}"></span>`;
+        const media = (modifier = "") =>
+            `<span class="skeleton-shape skeleton-media${modifier ? ` ${modifier}` : ""}"></span>`;
+        const region = (label, content) =>
+            `<div class="skeleton-region" role="status" aria-label="${label}" aria-busy="true">
+                <div class="skeleton-content" aria-hidden="true">${content}</div>
             </div>`;
-        }
-        if (kind === "profile") {
-            return `<div class="profile-card panel profile-skeleton" role="status" aria-label="Loading profile">
-                <span class="skeleton-line profile-skeleton-avatar" aria-hidden="true"></span>
-                <div class="profile-skeleton-copy" aria-hidden="true">
-                    <span class="skeleton-line"></span><span class="skeleton-line short"></span>
-                    <span class="skeleton-line"></span><span class="skeleton-line short"></span>
+        const feedPost = type =>
+            `<article class="skeleton-feed-post skeleton-feed-post--${type}">
+                <div class="skeleton-feed-header">
+                    ${avatar()}
+                    <div class="skeleton-copy">${line()}${line("skeleton-line--short")}</div>
+                    ${line("skeleton-line--badge")}
                 </div>
-            </div>`;
-        }
-        if (kind === "notifications") {
-            return `<div class="notifications-list" role="status" aria-label="Loading notifications">
-                ${Array.from({ length: 3 }, () => `<div class="notification-row" aria-hidden="true">
-                    <span class="skeleton-line skeleton-avatar"></span>
-                    <span class="skeleton-line notification-skeleton-copy"></span>
-                </div>`).join("")}
-            </div>`;
-        }
-        return `<div class="skeleton-list" role="status" aria-label="Loading ${escapeHTML(kind)}">
-            ${Array.from({ length: 3 }, () => `<article class="feed-card skeleton-card" aria-hidden="true">
-                <span class="skeleton-line skeleton-avatar"></span>
-                <div class="skeleton-copy"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>
-                <span class="skeleton-line skeleton-text"></span>
-                <span class="skeleton-line skeleton-media"></span>
-            </article>`).join("")}
-        </div>`;
-    }
+                <div class="skeleton-copy skeleton-feed-copy">${line()}${line("skeleton-line--medium")}</div>
+                ${media(`skeleton-media--${type === "lid" ? "portrait" : type === "share" ? "share" : "landscape"}`)}
+                <div class="skeleton-actions">${line("skeleton-line--action")}${line("skeleton-line--action")}${line("skeleton-line--action")}</div>
+            </article>`;
 
-    function showLoadingThen(section, render) {
-        state.activeSection = section;
-        feedContent.innerHTML = renderSkeleton(section === "messages" ? "messages" : section);
-        refreshIcons(feedContent);
-        window.setTimeout(() => {
-            if (state.activeSection === section) {
-                render();
+        switch (kind) {
+            case "lids":
+                return region("Loading Lids", `<div class="skeleton-lids-viewer">
+                    ${media("skeleton-media--portrait")}
+                    <div class="skeleton-lids-overlay">${avatar()}<div class="skeleton-copy">${line()}${line("skeleton-line--medium")}</div></div>
+                </div>`);
+            case "long-lids":
+                return region("Loading Long Lids", `<div class="skeleton-long-lids-grid">
+                    ${Array.from({ length: 6 }, () => `<article class="skeleton-long-lid-card">
+                        ${media("skeleton-media--landscape")}
+                        <div class="skeleton-long-lid-details">${avatar("skeleton-avatar--small")}<div class="skeleton-copy">${line()}${line("skeleton-line--short")}</div></div>
+                    </article>`).join("")}
+                </div>`);
+            case "profile":
+                return region("Loading profile", `<div class="skeleton-profile">
+                    <section class="skeleton-profile-identity">${avatar("skeleton-avatar--profile")}<div class="skeleton-copy">${line("skeleton-line--title")}${line("skeleton-line--medium")}${line()}${line("skeleton-line--short")}</div></section>
+                    <div class="skeleton-profile-stats">${Array.from({ length: 3 }, () => `<span>${line("skeleton-line--medium")}${line("skeleton-line--short")}</span>`).join("")}</div>
+                    <div class="skeleton-profile-tabs">${line("skeleton-line--tab")}${line("skeleton-line--tab")}${line("skeleton-line--tab")}</div>
+                    <div class="skeleton-profile-tiles">${Array.from({ length: 6 }, () => media("skeleton-media--square")).join("")}</div>
+                </div>`);
+            case "notifications":
+                return region("Loading notifications", `<div class="skeleton-notification-list">
+                    ${Array.from({ length: 4 }, () => `<div class="skeleton-notification-row">${avatar()}<div class="skeleton-copy">${line()}${line("skeleton-line--medium")}</div></div>`).join("")}
+                </div>`);
+            case "messages":
+                return region("Loading messages", `<div class="skeleton-messages">
+                    <div class="skeleton-conversations">${Array.from({ length: 4 }, () => `<div class="skeleton-conversation-row">${avatar()}<div class="skeleton-copy">${line()}${line("skeleton-line--medium")}</div></div>`).join("")}</div>
+                    <div class="skeleton-thread">${line("skeleton-line--title")}${Array.from({ length: 4 }, () => `<div class="skeleton-message-bubble">${line()}${line("skeleton-line--medium")}</div>`).join("")}</div>
+                </div>`);
+            case "search":
+                return region("Loading search results", `<div class="skeleton-search-list">
+                    ${Array.from({ length: 4 }, () => `<div class="skeleton-search-row">${media("skeleton-media--thumbnail")}<div class="skeleton-copy">${line("skeleton-line--short")}${line()}${line("skeleton-line--medium")}</div></div>`).join("")}
+                </div>`);
+            case "media-preview":
+                return region("Loading media preview", media("skeleton-media--landscape"));
+            case "feed":
+            case "shares": {
+                const feedTypes = kind === "shares"
+                    ? ["share", "share", "share"]
+                    : ["share", "lid", "long-lid"];
+                return region(kind === "shares" ? "Loading Shares" : "Loading Home Feed",
+                    `<div class="skeleton-feed-list">${feedTypes.map(feedPost).join("")}</div>`);
             }
-        }, 180);
+            default:
+                return "";
+        }
     }
 
     function setHeading(section) {
@@ -166,40 +182,82 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderProfile() {
-        const labels = {
+        const contentLabels = {
             shares: "Shares",
             lids: "Lids",
-            "long-lids": "Long Lids",
-            saved: "Saved"
+            "long-lids": "Long Lids"
         };
-        const tabLabel = labels[state.profileTab] || labels.shares;
-        const emptyTitle = state.profileTab === "saved" ? "No saved content to display" : `No ${tabLabel} to display`;
-        const emptyMessage = state.profileTab === "saved"
-            ? "Your saved Shares, Lids, and Long Lids will appear here when saved-content data is connected."
-            : `Your ${tabLabel} will appear here when profile and content data are connected.`;
-        feedContent.innerHTML = `<section class="profile-page" aria-label="Profile">
-            <div class="profile-card panel">
-                <span class="profile-avatar avatar-fallback" aria-hidden="true">${icon("user-round")}</span>
-                <div class="profile-details">
-                    <h2>${escapeHTML(currentUser.displayName)}</h2>
-                    <p class="profile-username">${escapeHTML(currentUser.username)}</p>
-                    <p class="profile-bio">${escapeHTML(currentUser.bio)}</p>
-                    <div class="profile-stats" aria-label="Profile statistics">
-                        <span><strong aria-label="Not available">—</strong> Shares, Lids, and Long Lids</span>
-                        <button type="button" data-action="open-connections" data-list="followers"><strong aria-label="Not available">—</strong> followers</button>
-                        <button type="button" data-action="open-connections" data-list="following"><strong aria-label="Not available">—</strong> following</button>
+        const isSavedView = state.profileTab === "saved";
+        const tabLabel = contentLabels[state.profileTab] || contentLabels.shares;
+        const emptyTitle = isSavedView
+            ? "Saved content is unavailable"
+            : `${tabLabel} are unavailable`;
+        const emptyMessage = isSavedView
+            ? "Saved items are not collected on this profile in the current demo."
+            : `${tabLabel} from this profile will appear here when profile content is connected.`;
+        const profileTabs = Object.entries(contentLabels);
+        const selectedTab = isSavedView ? "shares" : state.profileTab;
+
+        feedContent.innerHTML = `<section class="profile-page" aria-label="Your creator profile, demo">
+            <section class="profile-identity-card panel" aria-labelledby="profile-display-name">
+                <div class="profile-identity-row">
+                    <div class="profile-avatar-shell" role="img" aria-label="Profile image unavailable in demo">
+                        <span class="profile-avatar avatar-fallback">${icon("user-round")}</span>
                     </div>
-                    <div class="profile-actions">
-                        <button class="primary-button" type="button" data-action="edit-profile">Edit Profile</button>
+                    <div class="profile-details">
+                        <p class="profile-eyebrow"><span aria-hidden="true"></span>Your profile · Demo</p>
+                        <h2 id="profile-display-name">${escapeHTML(currentUser.displayName)}</h2>
+                        <p class="profile-username">${escapeHTML(currentUser.username)}</p>
+                        <p class="profile-bio">${escapeHTML(currentUser.bio)}</p>
                     </div>
                 </div>
-            </div>
-            <div class="profile-tabs" role="tablist" aria-label="Profile content type">
-                ${Object.entries(labels).map(([key, label]) => `<button type="button" role="tab"
-                    class="profile-tab ${state.profileTab === key ? "active" : ""}"
-                    aria-selected="${state.profileTab === key}" data-action="profile-tab" data-tab="${key}">${label}</button>`).join("")}
-            </div>
-            ${renderEmpty(emptyTitle, emptyMessage, "profile-content-empty")}
+                <div class="profile-actions" aria-label="Profile actions">
+                    <button class="primary-button" type="button" data-action="edit-profile">Edit Profile</button>
+                    <button class="secondary-button" type="button" disabled aria-describedby="profile-share-note">Share Profile</button>
+                </div>
+                <p class="profile-action-note" id="profile-share-note">Profile edits are preview-only and are not saved. Profile links are unavailable in this demo.</p>
+            </section>
+
+            <section class="profile-content-section" aria-labelledby="profile-collection-heading">
+                <div class="profile-content-heading">
+                    <p class="profile-eyebrow">Creator collection</p>
+                    <h3 id="profile-collection-heading">Content from this profile</h3>
+                    <p>Explore Shares, Lids, and Long Lids from this creator.</p>
+                </div>
+                <div class="profile-navigation-row">
+                    <div class="profile-tabs" role="tablist" aria-label="Public profile content">
+                        ${profileTabs.map(([key, label]) => `<button type="button" role="tab"
+                            id="profile-tab-${key}" class="profile-tab ${selectedTab === key ? "active" : ""}"
+                            aria-selected="${selectedTab === key}" aria-controls="profile-content-panel"
+                            data-action="profile-tab" data-tab="${key}">${label}</button>`).join("")}
+                    </div>
+                    <button type="button" class="profile-saved-button ${isSavedView ? "active" : ""}"
+                        id="profile-saved-button" aria-pressed="${isSavedView}" aria-controls="profile-content-panel"
+                        data-action="profile-tab" data-tab="saved">${icon("bookmark")}<span>Saved</span></button>
+                </div>
+                <div class="profile-content-panel" id="profile-content-panel" role="region"
+                    aria-labelledby="${isSavedView ? "profile-saved-button" : `profile-tab-${selectedTab}`}">
+                    ${renderEmpty(emptyTitle, emptyMessage, "profile-content-empty")}
+                </div>
+            </section>
+
+            <section class="profile-stats-section" aria-labelledby="profile-stats-heading">
+                <div class="profile-stats-heading">
+                    <h3 id="profile-stats-heading">Community</h3>
+                    <p>Counts and lists are unavailable in this demo.</p>
+                </div>
+                <div class="profile-stats" aria-label="Profile statistics unavailable in demo">
+                    <div class="profile-stat"><strong aria-label="Unavailable">—</strong><span>Posts</span></div>
+                    <button class="profile-stat" type="button" data-action="open-connections" data-list="followers"
+                        aria-label="Followers list unavailable in demo">
+                        <strong aria-label="Unavailable">—</strong><span>Followers</span>
+                    </button>
+                    <button class="profile-stat" type="button" data-action="open-connections" data-list="following"
+                        aria-label="Following list unavailable in demo">
+                        <strong aria-label="Unavailable">—</strong><span>Following</span>
+                    </button>
+                </div>
+            </section>
         </section>`;
         refreshIcons(feedContent);
     }
@@ -893,28 +951,20 @@ document.addEventListener("DOMContentLoaded", () => {
             case "shares":
             case "lids":
             case "long-lids":
-                feedContent.innerHTML = renderSkeleton(section);
-                refreshIcons(feedContent);
-                window.setTimeout(() => {
-                    if (state.activeSection === section) {
-                        document.dispatchEvent(new CustomEvent("lidshare:feed-ready", { detail: { section } }));
-                    }
-                }, 180);
+                document.dispatchEvent(new CustomEvent("lidshare:feed-ready", { detail: { section } }));
                 break;
             case "profile":
-                showLoadingThen(section, renderProfile);
+                renderProfile();
                 break;
             case "messages":
-                showLoadingThen(section, renderMessages);
+                renderMessages();
                 break;
             case "notifications":
-                showLoadingThen(section, renderNotifications);
+                renderNotifications();
                 break;
             case "search":
-                showLoadingThen(section, () => {
-                    renderSearch(sidebarSearch?.value || "");
-                    feedContent.querySelector("[data-search-query]")?.focus();
-                });
+                renderSearch(sidebarSearch?.value || "");
+                feedContent.querySelector("[data-search-query]")?.focus();
                 break;
             default:
                 break;
@@ -1035,15 +1085,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         preview.hidden = false;
-        preview.setAttribute("aria-busy", "true");
         const safeUrl = safeMediaURL(url);
         if (!safeUrl) {
+            preview.removeAttribute("aria-busy");
             preview.innerHTML = renderError("Media unavailable", "This selected media cannot be previewed.", "close-dialog");
             return;
         }
+        preview.setAttribute("aria-busy", "true");
+        preview.setAttribute("role", "status");
+        preview.setAttribute("aria-label", "Loading media preview");
         preview.innerHTML = file?.type.startsWith("video/")
-            ? `<video src="${escapeHTML(safeUrl)}" controls playsinline aria-label="Selected video preview"></video>`
-            : `<img src="${escapeHTML(safeUrl)}" alt="Selected media preview">`;
+            ? `<span class="media-loading-skeleton skeleton-shape skeleton-media" aria-hidden="true"></span><video src="${escapeHTML(safeUrl)}" controls playsinline aria-label="Selected video preview"></video>`
+            : `<span class="media-loading-skeleton skeleton-shape skeleton-media" aria-hidden="true"></span><img src="${escapeHTML(safeUrl)}" alt="Selected media preview">`;
     }
 
     function requestDiscard() {
@@ -1083,7 +1136,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         openDialog("Comments", `<p class="comment-context">${escapeHTML(getPostText(post))}</p>
-            <div class="comment-list">${renderCommentSkeleton()}</div>
+            <div class="comment-list">${renderEmpty("No comments to display", "Comments and replies will appear here when comment data is connected.")}</div>
             <form class="comment-composer" data-form="comment">
                 <label class="visually-hidden" for="comment-input">Write a comment</label>
                 <input id="comment-input" name="comment" maxlength="500" placeholder="Write a comment..." autocomplete="off" required>
@@ -1093,13 +1146,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <p class="prototype-note">Submitting comments is not connected. Nothing will be posted.</p>`, { wide: true });
         const dialog = dialogRoot.querySelector("dialog");
         dialog.dataset.postId = String(postId);
-        window.setTimeout(() => {
-            const list = dialog.isConnected ? dialog.querySelector(".comment-list") : null;
-            if (list && list.dataset.error !== "true") {
-                list.innerHTML = renderEmpty("No comments to display", "Comments and replies will appear here when comment data is connected.");
-                refreshIcons(list);
-            }
-        }, 180);
+        refreshIcons(dialog);
     }
 
     function showToast(message, type = "info") {
@@ -1125,6 +1172,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         container.removeAttribute("aria-busy");
+        container.removeAttribute("aria-label");
+        if (container.getAttribute("role") === "status") {
+            container.removeAttribute("role");
+        }
         container.innerHTML = `<div class="media-fallback" role="status">
             ${icon("image-off")}<span>${escapeHTML(message)}</span>
             ${source ? `<button type="button" class="text-button" data-action="retry-media" data-media-kind="${isVideo ? "video" : "image"}" data-media-url="${escapeHTML(source)}">Try again</button>` : ""}
@@ -1143,6 +1194,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const createButton = document.querySelector(".feed-header .create-content-button");
             dashboard?.classList.toggle("is-lids-view", section === "lids");
             dashboard?.classList.toggle("is-long-lid-view", section === "long-lids");
+            dashboard?.classList.toggle("is-profile-view", section === "profile");
             if (createButton) {
                 if (section === "long-lids") {
                     createButton.dataset.contentType = "long-lid";
@@ -1274,6 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 renderSearchResults(query);
             }
         }
+        refreshMediaLoadingStates();
     });
 
     document.addEventListener("lidshare:comments", event => {
@@ -1767,10 +1820,63 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `<video src="${escapeHTML(safeUrl)}" controls playsinline preload="metadata" aria-label="${escapeHTML(caption || "Expanded post video")}"></video>`
             : `<img src="${escapeHTML(safeUrl)}" alt="${escapeHTML(caption || "Expanded post media")}">`;
         openDialog("Media", `<figure class="media-viewer">
-            ${media}
+            <div class="media-viewer-media" role="status" aria-label="Loading media" aria-busy="true">
+                <span class="media-loading-skeleton skeleton-shape skeleton-media" aria-hidden="true"></span>
+                ${media}
+            </div>
             ${caption ? `<figcaption>${escapeHTML(caption)}</figcaption>` : ""}
             <button type="button" class="secondary-button" data-action="fullscreen-media">${icon("maximize")}View fullscreen</button>
         </figure>`, { wide: true });
+        const viewer = dialogRoot.querySelector(".media-viewer-media");
+        const viewerMedia = viewer?.querySelector("img, video");
+        if (viewer && viewerMedia instanceof HTMLImageElement && viewerMedia.complete) {
+            clearMediaLoading({ target: viewerMedia });
+        } else if (viewer && viewerMedia instanceof HTMLVideoElement &&
+            viewerMedia.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            clearMediaLoading({ target: viewerMedia });
+        }
+    }
+
+    const mediaLoadingObserver = typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const media = entry.target;
+                const wrapper = media.closest(".media-box");
+                if (!wrapper || !feedContent.contains(wrapper)) {
+                    mediaLoadingObserver.unobserve(media);
+                    return;
+                }
+                if (media.complete) {
+                    wrapper.removeAttribute("aria-busy");
+                } else {
+                    wrapper.setAttribute("aria-busy", "true");
+                }
+                mediaLoadingObserver.unobserve(media);
+            });
+        }, { rootMargin: "300px 0px" })
+        : null;
+
+    function refreshMediaLoadingStates() {
+        mediaLoadingObserver?.disconnect();
+        feedContent.querySelectorAll(".media-box").forEach(wrapper => {
+            const image = wrapper.querySelector("img.post-img");
+            if (image) {
+                wrapper.removeAttribute("aria-busy");
+                if (!image.complete) {
+                    mediaLoadingObserver?.observe(image);
+                }
+                return;
+            }
+
+            const video = wrapper.querySelector("video.post-video");
+            if (video) {
+                if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                    wrapper.removeAttribute("aria-busy");
+                } else {
+                    wrapper.setAttribute("aria-busy", "true");
+                }
+            }
+        });
     }
 
     document.addEventListener("click", event => {
@@ -1783,7 +1889,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function clearMediaLoading(event) {
         const media = event.target;
         if (media instanceof HTMLImageElement || media instanceof HTMLVideoElement) {
-            media.closest(".media-box, .media-preview")?.removeAttribute("aria-busy");
+            mediaLoadingObserver?.unobserve(media);
+            const wrapper = media.closest(".media-box, .media-preview, .media-viewer-media");
+            wrapper?.removeAttribute("aria-busy");
+            if (wrapper?.classList.contains("media-preview") || wrapper?.classList.contains("media-viewer-media")) {
+                wrapper.removeAttribute("aria-label");
+                wrapper.removeAttribute("role");
+            }
         }
     }
 
@@ -1792,6 +1904,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("error", event => {
         const media = event.target;
+        if (media instanceof HTMLImageElement || media instanceof HTMLVideoElement) {
+            mediaLoadingObserver?.unobserve(media);
+        }
         if (media instanceof HTMLVideoElement) {
             const wrapper = media.closest(".media-box, .media-preview, .media-viewer");
             showMediaFallback(wrapper, "Video unavailable.", media.currentSrc || media.src, true);

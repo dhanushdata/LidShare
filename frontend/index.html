@@ -82,8 +82,9 @@
             <div class="brand">
 
                 <a
-                    href="#"
+                    href="#homeFeed"
                     class="brand-link"
+                    data-section="home"
                     aria-label="LidShare Home"
                 >
 
@@ -130,7 +131,7 @@
 
 
                 <a
-                    href="#"
+                    href="#homeFeed"
                     class="nav-item active"
                     data-section="home"
                     aria-label="Home"
@@ -150,14 +151,14 @@
 
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="nav-item"
                     data-section="shares"
                     aria-label="Shares"
                 >
 
                     <i
-                        data-lucide="upload"
+                        data-lucide="clock-3"
                         aria-hidden="true"
                     ></i>
 
@@ -169,7 +170,7 @@
 
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="nav-item"
                     data-section="lids"
                     aria-label="Lids"
@@ -188,7 +189,7 @@
 
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="nav-item"
                     data-section="long-lids"
                     aria-label="Long Lids"
@@ -207,7 +208,7 @@
 
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="nav-item"
                     data-section="profile"
                     aria-label="Profile"
@@ -241,28 +242,13 @@
                     <h3>Shares</h3>
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item"
                         data-action="create-content"
                         data-content-type="share"
                     >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Share</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item">
-                        <i data-lucide="layers" aria-hidden="true"></i>
-                        <span>Your Shares</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item">
-                        <i data-lucide="clock-3" aria-hidden="true"></i>
-                        <span>Recent</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item">
-                        <i data-lucide="archive" aria-hidden="true"></i>
-                        <span>Archived</span>
                     </a>
 
                 </nav>
@@ -275,7 +261,7 @@
                 >
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item"
                         data-action="create-content"
                         data-content-type="lid"
@@ -294,7 +280,7 @@
                 >
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item"
                         data-action="create-content"
                         data-content-type="long-lid"
@@ -490,7 +476,8 @@
             <div class="mobile-brand-wrap">
 
                 <a
-                    href="#"
+                    href="#homeFeed"
+                    data-section="home"
                     aria-label="LidShare Home"
                 >
 
@@ -514,7 +501,7 @@
             <div class="mobile-header-actions">
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="header-action-button header-message-button"
                     data-section="messages"
                     aria-label="Messages"
@@ -601,12 +588,12 @@
                         class="sort-select"
                     >
 
-                        <option value="newest">
-                            Newest First
+                        <option value="default" selected>
+                            Default Order
                         </option>
 
-                        <option value="trending">
-                            Trending
+                        <option value="newest">
+                            Newest First
                         </option>
 
                         <option value="most-viewed">
@@ -633,28 +620,13 @@
                 >
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item mobile-shortcut-item"
                         data-action="create-content"
                         data-content-type="share"
                     >
                         <i data-lucide="plus" aria-hidden="true"></i>
                         <span>Create Share</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
-                        <i data-lucide="layers" aria-hidden="true"></i>
-                        <span>Your Shares</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
-                        <i data-lucide="clock-3" aria-hidden="true"></i>
-                        <span>Recent</span>
-                    </a>
-
-                    <a href="#" class="sidebar-shortcut-item mobile-shortcut-item">
-                        <i data-lucide="archive" aria-hidden="true"></i>
-                        <span>Archived</span>
                     </a>
 
                 </div>
@@ -666,7 +638,7 @@
                 >
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item mobile-shortcut-item"
                         data-action="create-content"
                         data-content-type="lid"
@@ -684,7 +656,7 @@
                 >
 
                     <a
-                        href="#"
+                        href="#dialog-root"
                         class="sidebar-shortcut-item mobile-shortcut-item"
                         data-action="create-content"
                         data-content-type="long-lid"
@@ -767,7 +739,7 @@
 
 
                 <a
-                    href="#"
+                    href="#feed-content"
                     class="header-action-button header-message-button"
                     data-section="messages"
                     aria-label="Messages"
@@ -800,87 +772,15 @@
             ========================================== -->
 
             <section
-                class="panel widget-panel"
+                class="panel widget-panel demo-trending-note"
                 aria-labelledby="trending-heading"
             >
-
-                <h2 id="trending-heading">
-                    Trending Now
-                </h2>
-
-
-                <article class="trend-item">
-
-                    <p class="trend-tag">
-                        #UiBuild2026
-                    </p>
-
-                    <span class="trend-meta">
-                        React Render Engine · 24.1k Lids
-                    </span>
-
-                </article>
-
-
-                <article class="trend-item">
-
-                    <p class="trend-tag">
-                        #Cyberpunk2026
-                    </p>
-
-                    <span class="trend-meta">
-                        Neon Street Photography · 18.3k Lids
-                    </span>
-
-                </article>
-
-
+                <h2 id="trending-heading">Demo activity</h2>
+                <p>
+                    Trending in the Home Feed ranks the six sample posts by their
+                    existing likes. This is prototype data, not live activity.
+                </p>
             </section>
-
-
-
-            <!-- =========================================
-                 FEED TABS
-            ========================================== -->
-
-            <nav
-                class="bottom-tabs"
-                aria-label="Feed filters"
-            >
-
-                <button
-                    type="button"
-                    class="tab-btn active"
-                    data-tab="for-you"
-                    aria-label="Show posts recommended for you"
-                    aria-pressed="true"
-                >
-                    For You
-                </button>
-
-
-                <button
-                    type="button"
-                    class="tab-btn"
-                    data-tab="following"
-                    aria-label="Show posts from people you follow"
-                    aria-pressed="false"
-                >
-                    Following
-                </button>
-
-
-                <button
-                    type="button"
-                    class="tab-btn"
-                    data-tab="trending"
-                    aria-label="Show trending posts"
-                    aria-pressed="false"
-                >
-                    Trending
-                </button>
-
-            </nav>
 
 
         </aside>
@@ -903,7 +803,7 @@
 
 
         <a
-            href="#"
+            href="#homeFeed"
             class="mobile-nav-item active"
             data-section="home"
             aria-label="Home"
@@ -923,14 +823,14 @@
 
 
         <a
-            href="#"
+            href="#feed-content"
             class="mobile-nav-item"
             data-section="shares"
             aria-label="Shares"
         >
 
             <i
-                data-lucide="upload"
+                data-lucide="clock-3"
                 aria-hidden="true"
             ></i>
 
@@ -942,7 +842,7 @@
 
 
         <a
-            href="#"
+            href="#feed-content"
             class="mobile-nav-item"
             data-section="lids"
             aria-label="Lids"
@@ -961,7 +861,7 @@
 
 
         <a
-            href="#"
+            href="#feed-content"
             class="mobile-nav-item"
             data-section="long-lids"
             aria-label="Long Lids"
@@ -979,7 +879,7 @@
         </a>
 
         <a
-            href="#"
+            href="#feed-content"
             class="mobile-nav-item"
             data-section="profile"
             aria-label="Profile"

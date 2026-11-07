@@ -1,27 +1,31 @@
 import type {
-  Lid,
-  LongLid,
-  Notification,
+  Creator,
+  FeedContent,
+  FeedSort,
+  FollowInteractionResult,
+  HomeFeedOptions,
+  LikeInteractionResult,
   Share,
-  UserProfile,
+  ToggleFollowInput,
+  ToggleLikeInput,
 } from "@/types/content";
 
-export interface ContentService {
-  listLids(): Promise<readonly Lid[]>;
-  listLongLids(): Promise<readonly LongLid[]>;
-  listShares(): Promise<readonly Share[]>;
+export interface FeedService {
+  getHomeFeed(options: HomeFeedOptions): Promise<readonly FeedContent[]>;
+  getShares(sortBy: FeedSort): Promise<readonly Share[]>;
 }
 
 export interface ProfileService {
-  getById(userId: string): Promise<UserProfile | null>;
+  getCreatorById(creatorId: string): Promise<Creator | null>;
 }
 
-export interface NotificationService {
-  list(): Promise<readonly Notification[]>;
+export interface ContentInteractionService {
+  toggleLike(input: ToggleLikeInput): Promise<LikeInteractionResult>;
+  toggleFollow(input: ToggleFollowInput): Promise<FollowInteractionResult>;
 }
 
 export interface AppServices {
-  content: ContentService;
+  feed: FeedService;
   profiles: ProfileService;
-  notifications: NotificationService;
+  interactions: ContentInteractionService;
 }

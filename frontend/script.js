@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const state = {
         activeSection: "home",
         activeTab: "for-you",
-        sortBy: sortDropdown?.value || "newest",
+        sortBy: sortDropdown?.value || "default",
         sidebarMinimized: false
     };
 
@@ -431,8 +431,9 @@ document.addEventListener("DOMContentLoaded", () => {
        POST CARD TEMPLATE
        ========================================================= */
 
-    function createPostHTML(post) {
+    function createPostHTML(post, context = "feed") {
         post = normalizePost(post);
+        const isHomePost = context === "home";
         const avatarURL =
             safeMediaURL(post.avatar) ||
             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23202020'/%3E%3C/svg%3E";
@@ -445,10 +446,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const escapedUsername = escapeHTML(post.username);
         const escapedText = escapeHTML(post.text);
         const escapedType = escapeHTML(getPostTypeLabel(post.type));
+        const homePostClass = isHomePost
+            ? `home-post home-post--${escapeHTML(post.type)}`
+            : "";
 
         const shareBadge =
             post.type === "share"
                 ? `
+                    ${isHomePost ? '<div class="home-post-status"><span class="home-post-type">Share</span>' : ""}
                     <div
                         class="post-type-badge expiry-badge"
                         title="This share expires in ${CONFIG.time.shareLifetimeHours} hours"
@@ -457,16 +462,22 @@ document.addEventListener("DOMContentLoaded", () => {
                         <i data-lucide="clock-3" aria-hidden="true"></i>
                         ${escapeHTML(getShareExpiry(post.timestamp))}
                     </div>
+                    ${isHomePost ? "</div>" : ""}
                 `
                 : `
-                    <div class="post-type-badge">
+                    <div class="post-type-badge${isHomePost ? " home-post-type" : ""}">
                         ${escapedType}
                     </div>
                 `;
 
+        const mediaNote = isHomePost && !isVideo && ["lid", "long-lid"].includes(post.type)
+            ? '<span class="home-media-note">Still image preview</span>'
+            : "";
         const mediaHTML = mediaURL
             ? `
-                <div class="media-box" aria-busy="true">
+                <div class="media-box${isHomePost ? ` home-media home-media--${escapeHTML(post.type)}` : ""}" ${isVideo ? 'aria-busy="true"' : ""}>
+                    ${mediaNote}
+                    <span class="media-loading-skeleton skeleton-shape skeleton-media" aria-hidden="true"></span>
                     ${isVideo
                         ? `<video src="${escapeHTML(mediaURL)}" class="post-video" controls playsinline preload="metadata" aria-label="${escapeHTML(`${getPostTypeLabel(post.type)} video`)}" ${posterURL ? `poster="${escapeHTML(posterURL)}"` : ""}>Your browser does not support embedded video.</video>`
                         : `<img src="${escapeHTML(mediaURL)}" alt="Post media" class="post-img" loading="lazy" decoding="async">`}
@@ -476,7 +487,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return `
             <article
-                class="feed-card ${post.type === "share" ? "share-card" : ""}"
+                class="feed-card ${post.type === "share" ? "share-card" : ""} ${homePostClass}"
                 data-post-id="${escapeHTML(post.id)}"
                 data-post-type="${escapeHTML(post.type)}"
             >
@@ -511,7 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
 
 
-                <p class="post-text">
+                <p class="post-text${isHomePost ? ` home-post-copy${post.type === "long-lid" ? " home-post-copy--title" : ""}` : ""}">
                     ${escapedText}
                 </p>
 
@@ -519,7 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${mediaHTML}
 
 
-                <div class="card-actions">
+                <div class="card-actions${isHomePost ? " home-post-actions" : ""}">
 
                     <button
                         type="button"
@@ -598,16 +609,87 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
 
             case "newest":
-            default:
                 sorted.sort(
                     (a, b) =>
                         new Date(b.timestamp) -
                         new Date(a.timestamp)
                 );
                 break;
+
+            case "default":
+            default:
+                break;
         }
 
         return sorted;
+    }
+
+    function renderHomeFeed() {
+        if (sortDropdown) {
+            const sortingAvailable = state.activeTab === "for-you";
+            sortDropdown.disabled = !sortingAvailable;
+            if (sortingAvailable) {
+                sortDropdown.removeAttribute("title");
+            } else {
+                sortDropdown.title = "Sorting is unavailable for this feed mode.";
+            }
+        }
+
+        const modes = [
+            ["for-you", "For You", "Show all six sample feed posts"],
+            ["following", "Following", "Show posts from followed creators"],
+            ["trending", "Trending", "Show demo posts ranked by likes"]
+        ];
+        const modeNavigation = `
+            <nav class="bottom-tabs home-feed-modes" aria-label="Home feed modes">
+                ${modes.map(([mode, label, accessibleLabel]) => `
+                    <button
+                        type="button"
+                        class="tab-btn${state.activeTab === mode ? " active" : ""}"
+                        data-feed-mode="${mode}"
+                        aria-label="${accessibleLabel}"
+                        aria-pressed="${state.activeTab === mode}"
+                    >${label}</button>
+                `).join("")}
+            </nav>
+        `;
+
+        if (state.activeTab === "following") {
+            feedContent.innerHTML = `${modeNavigation}
+                <section class="section-view following-empty" aria-labelledby="following-empty-heading" aria-live="polite">
+                    <div class="empty-section">
+                        <h2 id="following-empty-heading">Following feed unavailable</h2>
+                        <p>
+                            Posts from followed creators will appear here when the
+                            follow system is connected. No followed creators are
+                            assumed in this demo.
+                        </p>
+                        <button type="button" class="secondary-button" data-feed-mode="for-you">
+                            Return to For You
+                        </button>
+                    </div>
+                </section>
+            `;
+        } else {
+            const isTrending = state.activeTab === "trending";
+            const sortBy = isTrending ? "trending" : state.sortBy;
+            const sortedPosts = sortPosts(postsData, sortBy);
+            const trendingNote = isTrending
+                ? `<p class="feed-mode-note" role="note">Demo trending · ranked by likes in the six sample posts.</p>`
+                : "";
+            feedContent.innerHTML = `${modeNavigation}${trendingNote}
+                <div class="home-post-list">
+                    ${sortedPosts.map(post => createPostHTML(post, "home")).join("")}
+                </div>
+            `;
+        }
+
+        document.dispatchEvent(
+            new CustomEvent("lidshare:feed-rendered", {
+                detail: { posts: postsData }
+            })
+        );
+        refreshIcons();
     }
 
 
@@ -672,10 +754,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     post => post.type === type
                 );
 
+        const selectedSort = sortDropdown?.value || "newest";
         renderFeed(
             filteredPosts,
-            sortDropdown?.value || "newest"
+            selectedSort === "default" ? "newest" : selectedSort
         );
+        state.sortBy = selectedSort;
     }
 
 
@@ -822,6 +906,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     : "none"
             );
         }
+
+        if (state.activeSection === "home" && state.activeTab === "trending") {
+            const postId = String(post.id);
+            renderHomeFeed();
+            feedContent.querySelectorAll('[data-action="like"]').forEach(nextButton => {
+                if (nextButton.dataset.postId === postId) {
+                    nextButton.focus({ preventScroll: true });
+                }
+            });
+        }
     }
 
 
@@ -947,10 +1041,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 state.sortBy = sortValue;
 
                 if (state.activeSection === "home") {
-                    renderFeed(
-                        postsData,
-                        sortValue
-                    );
+                    renderHomeFeed();
                 } else {
                     filterFeed(
                         getSectionPostType(
@@ -1024,6 +1115,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const sortControl = $(".sort-select", feedHeader);
             if (sortControl) {
                 sortControl.hidden = !["home", "shares", "lids", "long-lids"].includes(section);
+                sortControl.disabled = section === "home" && state.activeTab !== "for-you";
+                const defaultSortOption = $('option[value="default"]', sortControl);
+                if (defaultSortOption && section === "home") {
+                    defaultSortOption.textContent = "Default Order";
+                } else if (defaultSortOption && section === "shares") {
+                    defaultSortOption.textContent = "Newest First";
+                }
+                if (!sortControl.disabled) {
+                    sortControl.removeAttribute("title");
+                } else {
+                    sortControl.title = "Sorting is unavailable for this feed mode.";
+                }
             }
         }
 
@@ -1047,6 +1150,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
         });
+
     }
 
 
@@ -1134,10 +1238,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("lidshare:feed-ready", event => {
         const section = event.detail?.section;
         if (section === "home") {
-            renderFeed(
-                postsData,
-                sortDropdown?.value || "newest"
-            );
+            renderHomeFeed();
             feed.scrollTo({ top: 0, behavior: "smooth" });
         } else if (["shares", "lids", "long-lids"].includes(section)) {
             filterFeed({
@@ -1174,30 +1275,21 @@ document.addEventListener("DOMContentLoaded", () => {
        FEED TABS
        ========================================================= */
 
-    const tabButtons =
-        $$(".tab-btn");
+    feedContent.addEventListener("click", event => {
+        const button = event.target.closest("[data-feed-mode]");
+        if (!button || !feedContent.contains(button)) {
+            return;
+        }
 
-    tabButtons.forEach(tab => {
-        tab.addEventListener("click", () => {
+        const mode = button.dataset.feedMode;
+        if (!["for-you", "following", "trending"].includes(mode)) {
+            return;
+        }
 
-            tabButtons.forEach(button => {
-                button.classList.remove("active");
-                button.removeAttribute("aria-selected");
-            });
-
-            tab.classList.add("active");
-            tab.setAttribute(
-                "aria-selected",
-                "true"
-            );
-
-            state.activeTab =
-                tab.dataset.tab || "for-you";
-
-            console.log(
-                "LidShare feed:",
-                state.activeTab
-            );
+        state.activeTab = mode;
+        renderHomeFeed();
+        feedContent.querySelector(`[data-feed-mode="${mode}"]`)?.focus({
+            preventScroll: true
         });
     });
 
@@ -1301,10 +1393,7 @@ document.addEventListener("DOMContentLoaded", () => {
         })
     );
 
-    renderFeed(
-        postsData,
-        state.sortBy
-    );
+    renderHomeFeed();
 
     refreshIcons();
 

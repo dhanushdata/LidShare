@@ -1,7 +1,7 @@
-export { mockAppServices } from "./mock/mock-app-services";
+export { mockAppServices, createMockAppServices } from "./mock/mock-app-services";
 export type {
   AppServices,
-  ContentService,
-  NotificationService,
+  ContentInteractionService,
+  FeedService,
   ProfileService,
 } from "./contracts/app-services";

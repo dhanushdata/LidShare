@@ -95,7 +95,11 @@ AI assistance is used as a development aid rather than a replacement for enginee
 
 A root-level Expo application is being introduced for Android and responsive web using React Native, TypeScript, Expo Router, TanStack Query, and Zod. The existing `frontend/` prototype and `branding/` source assets are retained as references; the Expo app uses its own copy of the app icon under `assets/branding/`.
 
-The initial scaffold provides route and responsive-navigation foundations only. Feature behavior will be migrated in later approved phases. Start the development server with `npm start`, or use `npm run web` for web and `npm run android` for Android.
+The Expo Home and Shares routes now display prototype-backed feed data through typed service contracts and TanStack Query hooks; other feature routes remain scaffold placeholders. Start the development server with `npm start`, or use `npm run web` for web and `npm run android` for Android.
+
+Prototype-inspired feed fixtures are normalized into typed domain models and validated with Zod. Home Feed and Shares data are exposed through replaceable service contracts and TanStack Query hooks; mock likes and follows remain process-local, and Share expiry is calculated as 24 hours from creation.
+
+Build the Expo web app with `npm run build:web`; Vercel is configured to run this command and publish the generated `dist/` directory.
 
 ## Backend
 
