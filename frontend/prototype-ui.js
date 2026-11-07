@@ -265,30 +265,37 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderMessages() {
         feedContent.innerHTML = `<section class="messages-page">
             <div class="messages-layout">
-                <aside class="conversation-panel" aria-label="Conversation list">
+                <aside class="conversation-panel" aria-label="Inbox">
                     <div class="conversation-panel-heading">
-                        <h2>Messages</h2>
-                        <button type="button" class="icon-button" data-action="compose-message" aria-label="New message">${icon("square-pen")}</button>
+                        <div>
+                            <p class="messages-eyebrow">YOUR SPACE</p>
+                            <h2>Inbox</h2>
+                        </div>
+                        <button type="button" class="messages-new-button" data-action="compose-message" aria-label="Start a new message" title="Start a new message">${icon("square-pen")}</button>
                     </div>
+                    <p class="messages-intro">A place for your conversations with the LidShare community.</p>
                     <label class="messages-search">
                         <span class="visually-hidden">Search conversations</span>
-                        ${icon("search")}<input type="search" data-search-conversations placeholder="Search messages" autocomplete="off">
+                        ${icon("search")}<input type="search" data-search-conversations placeholder="Search conversations" autocomplete="off">
                     </label>
-                    ${renderEmpty("No conversations to show", "Your conversations will appear here when message data is connected.")}
+                    <div class="inbox-empty" role="status">
+                        <div class="inbox-empty-icon">${icon("message-circle")}</div>
+                        <h3 data-inbox-empty-title>No conversations yet</h3>
+                        <p data-inbox-empty-description>When you start a conversation, it will show up here.</p>
+                    </div>
                 </aside>
                 <div class="thread-panel">
-                    <section class="conversation-thread" aria-label="Conversation">
-                        <header class="thread-header"><h2>Conversation</h2></header>
-                        <div class="thread-messages" role="status">
-                            <p class="empty-thread-message">Choose a conversation to view messages. No conversation data is available yet.</p>
+                    <section class="conversation-thread" aria-label="Message center">
+                        <div class="messages-welcome">
+                            <div class="messages-welcome-icon">${icon("message-circle")}</div>
+                            <p class="messages-eyebrow">YOUR INBOX</p>
+                            <h2>Good conversations start with hello.</h2>
+                            <p class="messages-welcome-copy">Say hi to someone in the community. Once messaging is available, your conversations will be right here.</p>
+                            <button type="button" class="primary-button messages-start-button" data-action="compose-message">
+                                ${icon("square-pen")}<span>Start a message</span>
+                            </button>
+                            <p class="messages-preview-note">${icon("info")}<span>Messaging is still in preview. Messages won't be delivered yet.</span></p>
                         </div>
-                        <form class="message-composer" data-form="message">
-                            <button class="attachment-button" type="button" data-action="attach-message" aria-label="Attach media" disabled>${icon("paperclip")}</button>
-                            <label class="visually-hidden" for="message-text">Write a message</label>
-                            <input id="message-text" name="message" maxlength="500" placeholder="Write a message..." autocomplete="off" disabled>
-                            <button class="primary-button" type="submit" aria-label="Send message" disabled>${icon("send")}</button>
-                        </form>
-                        <p class="prototype-note">Sending messages is not connected.</p>
                     </section>
                 </div>
             </div>
@@ -1135,16 +1142,34 @@ document.addEventListener("DOMContentLoaded", () => {
             openDialog("Comments", renderError("Content unavailable", "This post is not available in the current feed.", "close-dialog"));
             return;
         }
-        openDialog("Comments", `<p class="comment-context">${escapeHTML(getPostText(post))}</p>
-            <div class="comment-list">${renderEmpty("No comments to display", "Comments and replies will appear here when comment data is connected.")}</div>
+        openDialog("Comments", `<section class="comment-context-card" aria-label="Post you're commenting on">
+                <span class="comment-context-marker" aria-hidden="true"></span>
+                <div>
+                    <p class="comment-context-label">ON THIS POST</p>
+                    <p class="comment-context">${escapeHTML(getPostText(post))}</p>
+                </div>
+            </section>
+            <div class="comment-list" role="status" aria-live="polite">
+                <div class="comment-empty-state">
+                    <div class="comment-empty-icon">${icon("message-circle")}</div>
+                    <h3>Start the conversation</h3>
+                    <p>Be the first to share a thoughtful comment.</p>
+                </div>
+            </div>
             <form class="comment-composer" data-form="comment">
-                <label class="visually-hidden" for="comment-input">Write a comment</label>
-                <input id="comment-input" name="comment" maxlength="500" placeholder="Write a comment..." autocomplete="off" required>
-                <button type="submit" class="primary-button">Post</button>
-                <p class="form-feedback" role="status" aria-live="polite"></p>
+                <span class="comment-composer-avatar" aria-hidden="true">Y</span>
+                <div class="comment-composer-content">
+                    <label class="visually-hidden" for="comment-input">Write a comment</label>
+                    <textarea id="comment-input" name="comment" maxlength="500" rows="2" placeholder="Add to the conversation..." required></textarea>
+                    <div class="comment-composer-footer">
+                        <p class="form-feedback" role="status" aria-live="polite"></p>
+                        <button type="submit" class="primary-button">${icon("send")}<span>Post comment</span></button>
+                    </div>
+                </div>
             </form>
-            <p class="prototype-note">Submitting comments is not connected. Nothing will be posted.</p>`, { wide: true });
+            <p class="comment-preview-note">${icon("info")}<span>Comments are in preview. Your comment won't be posted.</span></p>`, { wide: true });
         const dialog = dialogRoot.querySelector("dialog");
+        dialog.classList.add("comment-dialog");
         dialog.dataset.postId = String(postId);
         refreshIcons(dialog);
     }
@@ -1195,6 +1220,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dashboard?.classList.toggle("is-lids-view", section === "lids");
             dashboard?.classList.toggle("is-long-lid-view", section === "long-lids");
             dashboard?.classList.toggle("is-profile-view", section === "profile");
+            dashboard?.classList.toggle("is-messages-view", section === "messages");
             if (createButton) {
                 if (section === "long-lids") {
                     createButton.dataset.contentType = "long-lid";
@@ -1204,6 +1230,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             document.body.classList.toggle("is-lids-view", section === "lids");
             document.body.classList.toggle("is-long-lid-view", section === "long-lids");
+            document.body.classList.toggle("is-messages-view", section === "messages");
             if (section !== "long-lids") {
                 state.selectedLongLidId = null;
                 state.activeLongLidMenu = false;
@@ -1406,13 +1433,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 feedback.textContent = "";
             }
         } else if (target.matches("[data-search-conversations]")) {
-            const heading = feedContent.querySelector(".conversation-panel .empty-section h2");
-            const message = feedContent.querySelector(".conversation-panel .empty-section p");
+            const heading = feedContent.querySelector("[data-inbox-empty-title]");
+            const message = feedContent.querySelector("[data-inbox-empty-description]");
             if (heading && message) {
-                heading.textContent = target.value.trim() ? "No conversations match this search" : "No conversations to show";
+                heading.textContent = target.value.trim() ? "No matches found" : "No conversations yet";
                 message.textContent = target.value.trim()
-                    ? "There are no conversation results available to match."
-                    : "Your conversations will appear here when message data is connected.";
+                    ? "Try a different name or start a new message."
+                    : "When you start a conversation, it will show up here.";
             }
         }
     });
@@ -1510,13 +1537,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 break;
             }
             case "compose-message":
-                openDialog("New message", `<form class="create-form" data-form="message-compose">
-                    <p class="prototype-note">Messaging is not connected. No message will be sent.</p>
-                    <label for="message-recipient">Recipient</label><input id="message-recipient" name="recipient" autocomplete="off" placeholder="Enter a username" required>
-                    <label for="new-message-text">Message</label><textarea id="new-message-text" name="message" rows="4" maxlength="500" required></textarea>
+                openDialog("Start a conversation", `<form class="create-form" data-form="message-compose">
+                    <p class="prototype-note">This is a preview. Messaging isn't connected, so your message won't be delivered.</p>
+                    <label for="message-recipient">Who would you like to message?</label><input id="message-recipient" name="recipient" autocomplete="off" placeholder="@username" required>
+                    <label for="new-message-text">Your message</label><textarea id="new-message-text" name="message" rows="4" maxlength="500" placeholder="Write a friendly hello..." required></textarea>
                     <label class="media-picker" for="message-attachment">${icon("paperclip")}<strong>Attach media</strong><span>Selection stays on this device</span><input id="message-attachment" type="file" accept="image/*,video/*"></label>
                     <p class="form-feedback" role="status" aria-live="polite"></p>
-                    <div class="dialog-actions"><button type="button" class="secondary-button" data-action="close-dialog">Cancel</button><button type="submit" class="primary-button">Send</button></div>
+                    <div class="dialog-actions"><button type="button" class="secondary-button" data-action="close-dialog">Close</button><button type="submit" class="primary-button">Preview message</button></div>
                 </form>`, { wide: true });
                 break;
             case "attach-message":
@@ -1951,7 +1978,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (form.matches('[data-form="message-compose"]')) {
             event.preventDefault();
             if (feedback) {
-                feedback.textContent = "Messaging is not connected. Nothing was sent.";
+                feedback.textContent = "This was only a preview. Messaging isn't connected yet, so nothing was sent.";
             }
         } else if (form.matches('[data-form="edit-profile"]')) {
             event.preventDefault();
