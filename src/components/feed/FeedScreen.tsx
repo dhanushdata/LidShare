@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import type { FeedContent } from "@/types/content";
 import { colors, spacing } from "@/theme/tokens";
@@ -22,6 +23,7 @@ type FeedScreenProps = {
   emptyTitle: string;
   emptyDescription: string;
   controls?: ReactNode;
+  intro?: ReactNode;
 };
 
 export function FeedScreen({
@@ -34,6 +36,7 @@ export function FeedScreen({
   emptyTitle,
   emptyDescription,
   controls,
+  intro,
 }: FeedScreenProps) {
   const { width } = useResponsiveLayout();
   const horizontalPadding = width < 640 ? spacing.md : spacing.xl;
@@ -48,12 +51,14 @@ export function FeedScreen({
     >
       <View style={styles.content}>
         <View style={styles.heading}>
+          <Text style={styles.eyebrow}>LIDSHARE</Text>
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           <Text style={styles.description}>{description}</Text>
         </View>
 
+        {intro}
         {controls}
 
         <AsyncState
@@ -70,6 +75,9 @@ export function FeedScreen({
             </View>
           ) : (
             <View accessibilityRole="summary" style={styles.emptyState}>
+              <View style={styles.emptyIcon}>
+                <MaterialIcons color={colors.accent} name="hourglass-empty" size={22} />
+              </View>
               <Text style={styles.emptyTitle}>{emptyTitle}</Text>
               <Text style={styles.emptyDescription}>{emptyDescription}</Text>
             </View>
@@ -86,23 +94,24 @@ function FeedCard({ item }: { item: FeedContent }) {
     : item.media?.thumbnailUri;
   const [mediaFailed, setMediaFailed] = useState(false);
   const title = item.kind === "long-lid" ? item.title : item.caption;
-  const kindLabel = item.kind === "long-lid" ? "Long Lid" : item.kind === "lid" ? "Lid" : "Share";
+  const kindLabel = item.kind === "long-lid"
+    ? "LONG LID"
+    : item.kind === "lid"
+      ? "LID"
+      : "24-HOUR SHARE";
 
   return (
     <View style={styles.card}>
       <View style={styles.cardHeader}>
-        <View accessibilityLabel={`${item.creatorId} profile`} style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {item.creatorId.slice(0, 1).toUpperCase()}
-          </Text>
-        </View>
+        <CreatorAvatar creatorId={item.creatorId} />
         <View style={styles.creatorDetails}>
-          <Text style={styles.creatorName}>@{item.creatorId}</Text>
-          <Text style={styles.createdAt}>
-            {new Date(item.createdAt).toLocaleString()}
-          </Text>
+          <Text style={styles.creatorName}>{formatUsername(item.creatorId)}</Text>
+          <Text style={styles.createdAt}>{formatRelativeTime(item.createdAt)}</Text>
         </View>
-        <Text style={styles.kindLabel}>{kindLabel}</Text>
+        <View style={[styles.kindPill, item.kind === "share" && styles.sharePill]}>
+          <View style={[styles.kindDot, item.kind === "share" && styles.shareDot]} />
+          <Text style={styles.kindLabel}>{kindLabel}</Text>
+        </View>
       </View>
 
       {title ? <Text style={styles.caption}>{title}</Text> : null}
@@ -126,20 +135,58 @@ function FeedCard({ item }: { item: FeedContent }) {
             item.kind === "lid" ? styles.portraitMedia : styles.landscapeMedia,
           ]}
         >
-          <Text style={styles.mediaFallbackText}>Media preview unavailable</Text>
+          <MaterialIcons color={colors.textMuted} name="image-not-supported" size={26} />
+          <Text style={styles.mediaFallbackText}>Preview unavailable</Text>
         </View>
       ) : null}
 
-      <View style={styles.stats}>
-        <Text style={styles.stat}>Likes {formatCount(item.stats.likes)}</Text>
-        <Text style={styles.stat}>Comments {formatCount(item.stats.comments)}</Text>
-        <Text style={styles.stat}>Views {formatCount(item.stats.views)}</Text>
-        {item.kind === "share" ? (
-          <Text style={styles.expiry}>
-            {formatShareExpiry(item.expiresAt)}
+      <View style={styles.cardFooter}>
+        <View style={styles.expiry}>
+          <MaterialIcons
+            color={item.kind === "share" ? colors.accent : colors.textMuted}
+            name={item.kind === "share"
+              ? "schedule"
+              : item.kind === "long-lid"
+                ? "movie"
+                : "play-circle-outline"}
+            size={15}
+          />
+          <Text style={[styles.expiryText, item.kind !== "share" && styles.nonExpiringText]}>
+            {item.kind === "share"
+              ? formatShareExpiry(item.expiresAt)
+              : item.kind === "long-lid"
+                ? "Made for the longer watch"
+                : "A moment from the community"}
           </Text>
-        ) : null}
+        </View>
+        <View style={styles.stats}>
+          <Text style={styles.stat}>{formatCount(item.stats.likes)} appreciations</Text>
+          <Text style={styles.stat}>{formatCount(item.stats.comments)} replies</Text>
+          <Text style={styles.stat}>{formatCount(item.stats.views)} views</Text>
+        </View>
       </View>
+    </View>
+  );
+}
+
+function CreatorAvatar({ creatorId }: { creatorId: string }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const avatarUri = avatarForCreator(creatorId);
+
+  if (avatarUri && !imageFailed) {
+    return (
+      <Image
+        accessibilityLabel={`${formatUsername(creatorId)} profile`}
+        onError={() => setImageFailed(true)}
+        source={{ uri: avatarUri }}
+        style={styles.avatar}
+      />
+    );
+  }
+
+  return (
+    <View accessibilityLabel={`${formatUsername(creatorId)} profile`} style={styles.avatarFallback}>
+      <Text style={styles.avatarText}>{creatorId.slice(0, 1).toUpperCase()}</Text>
     </View>
   );
 }
@@ -172,17 +219,47 @@ export function FeedFilter({
 }
 
 function formatCount(value: number | null) {
-  return value === null ? "Not available" : value.toLocaleString();
+  return value === null ? "n/a" : value.toLocaleString();
 }
 
 function formatShareExpiry(expiresAt: string) {
   const remainingMilliseconds = Date.parse(expiresAt) - Date.now();
   if (remainingMilliseconds <= 0) {
-    return "Expired";
+    return "This Share has expired";
   }
 
-  const remainingHours = Math.ceil(remainingMilliseconds / (60 * 60 * 1000));
-  return `Expires in ${remainingHours}h`;
+  const totalMinutes = Math.ceil(remainingMilliseconds / (60 * 1000));
+  const remainingHours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+  return remainingHours === 0
+    ? `Fades in ${remainingMinutes}m`
+    : `Fades in ${remainingHours}h ${remainingMinutes}m`;
+}
+
+function formatRelativeTime(createdAt: string) {
+  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(createdAt)) / 60_000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function formatUsername(creatorId: string) {
+  return `@${creatorId.replace(/^@/, "")}`;
+}
+
+function avatarForCreator(creatorId: string) {
+  const avatars: Record<string, string> = {
+    sarah_codes: "https://i.pravatar.cc/100?img=47",
+    devon_films: "https://i.pravatar.cc/100?img=11",
+    alexchen: "https://i.pravatar.cc/100?img=23",
+    mayap: "https://i.pravatar.cc/100?img=32",
+    jbell: "https://i.pravatar.cc/100?img=15",
+    lisawong: "https://i.pravatar.cc/100?img=44",
+    alexwong: "https://i.pravatar.cc/100?img=12",
+  };
+  return avatars[creatorId];
 }
 
 const styles = StyleSheet.create({
@@ -198,30 +275,38 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 760,
     alignSelf: "center",
-    gap: spacing.lg,
+    gap: spacing.xl,
   },
   heading: {
-    gap: spacing.xs,
+    gap: spacing.sm,
+  },
+  eyebrow: {
+    color: colors.accent,
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.8,
   },
   title: {
     color: colors.text,
-    fontSize: 30,
+    fontSize: 36,
     fontWeight: "700",
+    letterSpacing: -1.2,
   },
   description: {
     color: colors.textSecondary,
     fontSize: 15,
-    lineHeight: 23,
+    lineHeight: 24,
+    maxWidth: 560,
   },
   list: {
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   card: {
     gap: spacing.md,
     padding: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.surface,
   },
   cardHeader: {
@@ -230,11 +315,18 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   avatar: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
+  },
+  avatarFallback: {
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 21,
+    borderRadius: 22,
     backgroundColor: colors.accentSoft,
   },
   avatarText: {
@@ -244,7 +336,7 @@ const styles = StyleSheet.create({
   },
   creatorDetails: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   creatorName: {
     color: colors.text,
@@ -255,83 +347,131 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 12,
   },
+  kindPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.055)",
+  },
+  sharePill: {
+    backgroundColor: colors.accentSoft,
+  },
+  kindDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#B7C0CD",
+  },
+  shareDot: {
+    backgroundColor: colors.accent,
+  },
   kindLabel: {
-    color: colors.accent,
-    fontSize: 12,
-    fontWeight: "700",
+    color: colors.textSecondary,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
   },
   caption: {
-    color: colors.textSecondary,
-    fontSize: 15,
-    lineHeight: 23,
+    color: colors.text,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: "500",
   },
   media: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: colors.surfaceHover,
   },
   landscapeMedia: {
-    aspectRatio: 16 / 9,
+    aspectRatio: 1.58,
   },
   portraitMedia: {
-    aspectRatio: 4 / 5,
+    aspectRatio: 0.88,
     maxWidth: 380,
     alignSelf: "center",
   },
   mediaFallback: {
     alignItems: "center",
     justifyContent: "center",
-    padding: spacing.md,
-    borderRadius: 12,
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderRadius: 14,
     backgroundColor: colors.surfaceHover,
   },
   mediaFallbackText: {
     color: colors.textMuted,
     fontSize: 13,
   },
+  cardFooter: {
+    gap: spacing.sm,
+    paddingTop: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  expiry: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  expiryText: {
+    color: colors.accent,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  nonExpiringText: {
+    color: colors.textMuted,
+    fontWeight: "500",
+  },
   stats: {
     flexDirection: "row",
     flexWrap: "wrap",
-    alignItems: "center",
     gap: spacing.md,
   },
   stat: {
     color: colors.textMuted,
-    fontSize: 12,
-  },
-  expiry: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 11,
   },
   emptyState: {
     alignItems: "center",
-    gap: spacing.sm,
-    padding: spacing.xl,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: spacing.md,
+    paddingVertical: spacing.xl * 1.5,
+    paddingHorizontal: spacing.xl,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.surface,
+  },
+  emptyIcon: {
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+    backgroundColor: colors.accentSoft,
   },
   emptyTitle: {
     color: colors.text,
-    fontSize: 17,
+    fontSize: 19,
     fontWeight: "700",
     textAlign: "center",
   },
   emptyDescription: {
     color: colors.textSecondary,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 22,
     textAlign: "center",
+    maxWidth: 340,
   },
   filter: {
-    minHeight: 42,
+    minHeight: 40,
     justifyContent: "center",
-    paddingHorizontal: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 15,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: 999,
     backgroundColor: colors.surface,
   },
   selectedFilter: {
@@ -343,7 +483,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
   },
   selectedFilterText: {

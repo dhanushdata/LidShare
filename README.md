@@ -95,7 +95,7 @@ AI assistance is used as a development aid rather than a replacement for enginee
 
 A root-level Expo application is being introduced for Android and responsive web using React Native, TypeScript, Expo Router, TanStack Query, and Zod. The existing `frontend/` prototype and `branding/` source assets are retained as references; the Expo app uses its own copy of the app icon under `assets/branding/`.
 
-The Expo Home and Shares routes display prototype-backed feed data through typed service contracts and TanStack Query hooks; other feature routes remain scaffold placeholders. Start the development server with `npm start`, or use `npm run web` for the Expo web app and `npm run android` for Android.
+The Expo app presents the product's three content formats across Home, Shares, Lids, and Long Lids, with a matching creation flow, search, profile, settings, notifications, and account screens. Home and Shares use prototype-backed data through typed service contracts and TanStack Query hooks; other feed surfaces use the local prototype fixtures. Authentication and media publishing are presentation-only until their services are connected. Start the development server with `npm start`, or use `npm run web` for the Expo web app and `npm run android` for Android.
 
 Prototype-inspired feed fixtures are normalized into typed domain models and validated with Zod. Home Feed and Shares data are exposed through replaceable service contracts and TanStack Query hooks; mock likes and follows remain process-local, and Share expiry is calculated as 24 hours from creation.
 

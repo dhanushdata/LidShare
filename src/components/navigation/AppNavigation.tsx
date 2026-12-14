@@ -2,29 +2,44 @@ import { useState, type PropsWithChildren } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, usePathname, type Href } from "expo-router";
-import { MaterialIcons } from "@expo/vector-icons";
-import { colors, layout, spacing } from "@/design-system/tokens";
+import {
+  Bell,
+  CirclePlay,
+  Clapperboard,
+  Clock3,
+  Ellipsis,
+  Home,
+  Plus,
+  Search,
+  Settings2,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react-native";
+import { GlassCard } from "@/components/dashboard/GlassCard";
+import { NavItem } from "@/components/navigation/NavItem";
+import { theme } from "@/theme/theme";
 import { useResponsiveLayout } from "@/design-system/useResponsiveLayout";
 
 type NavigationItem = {
   label: string;
   href: Href;
-  icon: keyof typeof MaterialIcons.glyphMap;
+  icon: LucideIcon;
 };
 
 const navigationItems = [
-  { label: "Home", href: "/", icon: "home" },
-  { label: "Lids", href: "/lids", icon: "play-arrow" },
-  { label: "Long Lids", href: "/long-lids", icon: "movie" },
-  { label: "Shares", href: "/shares", icon: "schedule" },
-  { label: "Search", href: "/search", icon: "search" },
-  { label: "Notifications", href: "/notifications", icon: "notifications-none" },
-  { label: "Create", href: "/upload", icon: "add-box" },
-  { label: "Profile", href: "/profiles/demo", icon: "person-outline" },
-  { label: "Settings", href: "/settings", icon: "settings" },
-] as const satisfies readonly NavigationItem[];
+  { label: "Home", href: "/", icon: Home },
+  { label: "Lids", href: "/lids", icon: CirclePlay },
+  { label: "Create", href: "/upload", icon: Plus },
+  { label: "Shares", href: "/shares", icon: Clock3 },
+  { label: "Profile", href: "/profiles/demo", icon: UserRound },
+  { label: "Long Lids", href: "/long-lids", icon: Clapperboard },
+  { label: "Search", href: "/search", icon: Search },
+  { label: "Notifications", href: "/notifications", icon: Bell },
+  { label: "Settings", href: "/settings", icon: Settings2 },
+] satisfies readonly NavigationItem[];
 
 const mobileItems = navigationItems.slice(0, 4);
+const moreItems = navigationItems.slice(4);
 
 export function AppNavigation({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets();
@@ -35,47 +50,46 @@ export function AppNavigation({ children }: PropsWithChildren) {
   return (
     <View style={styles.app}>
       {isDesktop ? (
-        <View style={[styles.sidebar, { paddingTop: insets.top + spacing.lg }]}>
+        <View style={[styles.sidebar, { paddingTop: insets.top + theme.spacing.lg }]}>
           <Brand />
-          <NavigationList
-            items={navigationItems}
-            pathname={pathname}
-            vertical
-          />
+          <NavigationList items={navigationItems} pathname={pathname} vertical />
+          <View style={styles.sidebarFoot}>
+            <Text style={styles.sidebarFootLabel}>A LITTLE ROOM FOR RIGHT NOW</Text>
+          </View>
         </View>
       ) : (
-        <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
+        <View style={[styles.header, { paddingTop: insets.top + theme.spacing.sm }]}>
           <Brand compact />
-          {isTablet ? (
-            <NavigationList items={navigationItems} pathname={pathname} />
-          ) : null}
+          {isTablet ? <NavigationList items={navigationItems} pathname={pathname} /> : null}
         </View>
       )}
 
       <View
         style={[
           styles.main,
-          !isDesktop && { paddingTop: insets.top + 68 },
-          isMobile && { paddingBottom: 68 + insets.bottom },
+          !isDesktop && { paddingTop: insets.top + theme.layout.headerHeight },
+          isMobile && {
+            paddingBottom: theme.layout.bottomBarHeight + insets.bottom,
+          },
         ]}
       >
         {children}
         {isMobile ? (
           <>
             {moreOpen ? (
-              <View style={[styles.moreMenu, { bottom: 64 + insets.bottom }]}>
+              <GlassCard style={[styles.moreMenu, { bottom: theme.layout.bottomBarHeight + insets.bottom }]}>
                 <NavigationList
-                  items={navigationItems.slice(4)}
+                  items={moreItems}
                   pathname={pathname}
                   vertical
                   onNavigate={() => setMoreOpen(false)}
                 />
-              </View>
+              </GlassCard>
             ) : null}
             <View
               style={[
                 styles.bottomBar,
-                { paddingBottom: Math.max(insets.bottom, spacing.sm) },
+                { paddingBottom: Math.max(insets.bottom, theme.spacing.xs) },
               ]}
             >
               <NavigationList
@@ -83,12 +97,19 @@ export function AppNavigation({ children }: PropsWithChildren) {
                 pathname={pathname}
                 onNavigate={() => setMoreOpen(false)}
               />
-              <NavButton
-                active={moreOpen || navigationItems.slice(4).some(item => isActive(pathname, item.href))}
-                icon="more-horiz"
-                label="More"
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: moreOpen || moreItems.some(item => isActive(pathname, item.href)) }}
                 onPress={() => setMoreOpen(open => !open)}
-              />
+                style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
+              >
+                <Ellipsis
+                  color={moreOpen ? theme.colors.text : theme.colors.textSecondary}
+                  size={theme.layout.iconSize}
+                  strokeWidth={theme.border.iconStrokeWidth}
+                />
+                <Text style={[styles.moreLabel, moreOpen && styles.moreActiveLabel]}>More</Text>
+              </Pressable>
             </View>
           </>
         ) : null}
@@ -100,13 +121,20 @@ export function AppNavigation({ children }: PropsWithChildren) {
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <View style={[styles.brand, compact && styles.compactBrand]}>
-      <Image
-        accessibilityLabel="LidShare logo"
-        source={require("../../../assets/branding/lidshare-icon.png")}
-        style={styles.logo}
-      />
+      <BrandMark />
       {!compact ? <Text style={styles.brandName}>LidShare</Text> : null}
     </View>
+  );
+}
+
+function BrandMark() {
+  return (
+    <Image
+      accessibilityLabel="LidShare logo"
+      resizeMode="contain"
+      source={require("../../../assets/branding/lidshare-mark.png")}
+      style={styles.logo}
+    />
   );
 }
 
@@ -122,7 +150,7 @@ function NavigationList({
   onNavigate?: () => void;
 }) {
   const contents = items.map(item => (
-    <NavButton
+    <NavItem
       key={String(item.href)}
       active={isActive(pathname, item.href)}
       icon={item.icon}
@@ -151,52 +179,6 @@ function NavigationList({
   );
 }
 
-function NavButton({
-  active,
-  icon,
-  label,
-  onPress,
-  vertical = false,
-}: {
-  active: boolean;
-  icon: keyof typeof MaterialIcons.glyphMap;
-  label: string;
-  onPress: () => void;
-  vertical?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={({ hovered, pressed }) => [
-        styles.navButton,
-        vertical && styles.verticalNavButton,
-        active && styles.activeNavButton,
-        hovered && styles.hoveredNavButton,
-        pressed && styles.pressedNavButton,
-      ]}
-    >
-      <MaterialIcons
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-        name={icon}
-        size={20}
-        style={[styles.navIcon, active && styles.activeNavIcon]}
-      />
-      <Text
-        style={[
-          styles.navLabel,
-          !vertical && styles.horizontalNavLabel,
-          active && styles.activeNavLabel,
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 function isActive(pathname: string, href: Href) {
   const route = String(href);
   return route === "/"
@@ -208,137 +190,120 @@ const styles = StyleSheet.create({
   app: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: colors.background,
+    backgroundColor: theme.colors.bg,
   },
   sidebar: {
-    width: layout.sidebarWidth,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.lg,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: colors.border,
-    backgroundColor: colors.surface,
-    gap: spacing.xl,
+    width: theme.layout.sidebarWidth,
+    paddingHorizontal: theme.spacing.md,
+    paddingBottom: theme.spacing.lg,
+    borderRightWidth: theme.border.width,
+    borderRightColor: theme.colors.border,
+    backgroundColor: theme.colors.bg,
+    gap: theme.spacing.xl,
   },
   brand: {
-    minHeight: 48,
+    minHeight: theme.layout.headerHeight,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
+    gap: theme.spacing.sm,
   },
   compactBrand: {
     flexShrink: 0,
   },
   logo: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: theme.layout.logoImageSize,
+    height: theme.layout.logoImageSize,
   },
   brandName: {
-    color: colors.text,
-    fontSize: 19,
-    fontWeight: "700",
+    color: theme.colors.text,
+    fontFamily: theme.typography.family.bold,
+    fontSize: theme.typography.size.lead,
+    fontWeight: theme.typography.weight.bold,
+    letterSpacing: theme.typography.letterSpacing.tight,
   },
   header: {
     position: "absolute",
-    zIndex: 2,
+    zIndex: theme.layers.header,
     top: 0,
     left: 0,
     right: 0,
-    minHeight: 56,
+    minHeight: theme.layout.headerHeight,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.background,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+    gap: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.bg,
+    borderBottomWidth: theme.border.width,
+    borderBottomColor: theme.colors.border,
   },
   main: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: colors.background,
+    backgroundColor: theme.colors.bg,
   },
   verticalNavigation: {
-    gap: spacing.xs,
+    gap: theme.spacing.xs,
   },
   horizontalNavigation: {
     flexGrow: 0,
     alignItems: "center",
-    gap: spacing.xs,
+    gap: theme.spacing.xxs,
   },
   horizontalScroll: {
     flex: 1,
     minWidth: 0,
   },
-  navButton: {
-    minHeight: 42,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "column",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: 12,
+  sidebarFoot: {
+    marginTop: "auto",
+    paddingHorizontal: theme.spacing.sm,
   },
-  verticalNavButton: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    minHeight: 46,
-    paddingHorizontal: spacing.md,
-  },
-  navIcon: {
-    color: colors.textSecondary,
-  },
-  activeNavIcon: {
-    color: colors.accent,
-  },
-  activeNavButton: {
-    backgroundColor: colors.accentSoft,
-  },
-  hoveredNavButton: {
-    backgroundColor: colors.surfaceHover,
-  },
-  pressedNavButton: {
-    opacity: 0.75,
-  },
-  navLabel: {
-    color: colors.textSecondary,
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  horizontalNavLabel: {
-    fontSize: 11,
-  },
-  activeNavLabel: {
-    color: colors.accent,
-    fontWeight: "700",
+  sidebarFootLabel: {
+    color: theme.colors.textMuted,
+    fontFamily: theme.typography.family.medium,
+    fontSize: theme.typography.size.micro,
+    fontWeight: theme.typography.weight.medium,
+    letterSpacing: theme.typography.letterSpacing.label,
   },
   bottomBar: {
     position: "absolute",
-    zIndex: 3,
+    zIndex: theme.layers.bottomBar,
     left: 0,
     right: 0,
     bottom: 0,
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
-    paddingTop: spacing.xs,
-    paddingHorizontal: spacing.xs,
-    backgroundColor: colors.surface,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    paddingTop: theme.spacing.xxs,
+    paddingHorizontal: theme.spacing.xxs,
+    backgroundColor: theme.colors.sheet,
+    borderTopWidth: theme.border.width,
+    borderTopColor: theme.colors.border,
+  },
+  moreButton: {
+    minWidth: theme.layout.mobileNavItemWidth,
+    minHeight: theme.layout.mobileNavItemHeight,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.spacing.xxs,
+    borderRadius: theme.radius.md,
+  },
+  moreLabel: {
+    color: theme.colors.textSecondary,
+    fontFamily: theme.typography.family.medium,
+    fontSize: theme.typography.size.micro,
+    fontWeight: theme.typography.weight.medium,
+  },
+  moreActiveLabel: {
+    color: theme.colors.text,
+  },
+  pressed: {
+    transform: [{ scale: theme.motion.pressScale }],
   },
   moreMenu: {
     position: "absolute",
-    zIndex: 4,
-    right: spacing.md,
-    padding: spacing.xs,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: 14,
-    backgroundColor: colors.surface,
-    shadowColor: "#000000",
-    shadowOpacity: 0.28,
-    shadowRadius: 18,
-    elevation: 8,
+    zIndex: theme.layers.menu,
+    right: theme.spacing.md,
+    padding: theme.spacing.xs,
+    borderRadius: theme.radius.lg,
   },
 });
