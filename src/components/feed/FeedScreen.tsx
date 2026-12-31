@@ -5,9 +5,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
+import { Heart, MessageCircle, Send } from "lucide-react-native";
 import { AsyncState } from "@/components/feedback/AsyncState";
 import type { FeedContent } from "@/types/content";
 import { colors, spacing } from "@/theme/tokens";
@@ -24,6 +26,8 @@ type FeedScreenProps = {
   emptyDescription: string;
   controls?: ReactNode;
   intro?: ReactNode;
+  showsVerticalScrollIndicator?: boolean;
+  enableInteractions?: boolean;
 };
 
 export function FeedScreen({
@@ -37,6 +41,8 @@ export function FeedScreen({
   emptyDescription,
   controls,
   intro,
+  showsVerticalScrollIndicator = true,
+  enableInteractions = false,
 }: FeedScreenProps) {
   const { width } = useResponsiveLayout();
   const horizontalPadding = width < 640 ? spacing.md : spacing.xl;
@@ -47,6 +53,7 @@ export function FeedScreen({
         styles.scrollContent,
         { paddingHorizontal: horizontalPadding },
       ]}
+      showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       style={styles.scroll}
     >
       <View style={styles.content}>
@@ -70,7 +77,11 @@ export function FeedScreen({
           {items?.length ? (
             <View style={styles.list}>
               {items.map(item => (
-                <FeedCard key={`${item.kind}-${item.id}`} item={item} />
+                <FeedCard
+                  enableInteractions={enableInteractions}
+                  key={`${item.kind}-${item.id}`}
+                  item={item}
+                />
               ))}
             </View>
           ) : (
@@ -88,17 +99,38 @@ export function FeedScreen({
   );
 }
 
-function FeedCard({ item }: { item: FeedContent }) {
+function FeedCard({
+  item,
+  enableInteractions,
+}: {
+  item: FeedContent;
+  enableInteractions: boolean;
+}) {
   const mediaUri = item.media?.kind === "image"
     ? item.media.uri
     : item.media?.thumbnailUri;
   const [mediaFailed, setMediaFailed] = useState(false);
+  const [liked, setLiked] = useState(item.interactions.liked);
+  const [likeCount, setLikeCount] = useState(item.stats.likes ?? 0);
+  const [comments, setComments] = useState<{ id: string; content: string }[]>([]);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const title = item.kind === "long-lid" ? item.title : item.caption;
   const kindLabel = item.kind === "long-lid"
     ? "LONG LID"
     : item.kind === "lid"
       ? "LID"
-      : "24-HOUR SHARE";
+      : "SHARE";
+
+  function submitComment() {
+    const content = commentDraft.trim();
+    if (!content) return;
+    setComments(current => [
+      { id: `comment-${Date.now().toString(36)}`, content },
+      ...current,
+    ]);
+    setCommentDraft("");
+  }
 
   return (
     <View style={styles.card}>
@@ -165,6 +197,90 @@ function FeedCard({ item }: { item: FeedContent }) {
           <Text style={styles.stat}>{formatCount(item.stats.views)} views</Text>
         </View>
       </View>
+
+      {enableInteractions ? (
+        <>
+          <View style={styles.interactions}>
+            <Pressable
+              accessibilityLabel={liked ? "Unlike post" : "Like post"}
+              accessibilityRole="button"
+              accessibilityState={{ selected: liked }}
+              onPress={() => {
+                const nextLiked = !liked;
+                setLiked(nextLiked);
+                setLikeCount(count => Math.max(0, count + (nextLiked ? 1 : -1)));
+              }}
+              style={({ pressed }) => [
+                styles.interactionButton,
+                pressed && styles.interactionPressed,
+              ]}
+            >
+              <Heart
+                color={liked ? colors.accent : colors.textSecondary}
+                fill={liked ? colors.accent : "transparent"}
+                size={18}
+              />
+              <Text style={[styles.interactionLabel, liked && styles.likedLabel]}>
+                {formatCount(likeCount)}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityLabel={`View ${formatCount((item.stats.comments ?? 0) + comments.length)} comments`}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: commentsOpen }}
+              onPress={() => setCommentsOpen(open => !open)}
+              style={({ pressed }) => [
+                styles.interactionButton,
+                pressed && styles.interactionPressed,
+              ]}
+            >
+              <MessageCircle color={colors.textSecondary} size={18} />
+              <Text style={styles.interactionLabel}>
+                {formatCount((item.stats.comments ?? 0) + comments.length)}
+              </Text>
+            </Pressable>
+          </View>
+          {commentsOpen ? (
+            <View style={styles.commentsSection}>
+              <Text style={styles.commentsHeading}>Comments</Text>
+              {comments.map(comment => (
+                <Text key={comment.id} style={styles.commentText}>
+                  <Text style={styles.commentAuthor}>@you </Text>
+                  {comment.content}
+                </Text>
+              ))}
+              <Text style={styles.commentsHint}>
+                Comments added here stay in this demo session.
+              </Text>
+              <View style={styles.commentComposer}>
+                <TextInput
+                  accessibilityLabel="Write a comment"
+                  onChangeText={setCommentDraft}
+                  onSubmitEditing={submitComment}
+                  placeholder="Write a comment..."
+                  placeholderTextColor={colors.textMuted}
+                  returnKeyType="send"
+                  style={styles.commentInput}
+                  value={commentDraft}
+                />
+                <Pressable
+                  accessibilityLabel="Send comment"
+                  accessibilityRole="button"
+                  disabled={!commentDraft.trim()}
+                  onPress={submitComment}
+                  style={({ pressed }) => [
+                    styles.sendComment,
+                    !commentDraft.trim() && styles.sendCommentDisabled,
+                    pressed && styles.interactionPressed,
+                  ]}
+                >
+                  <Send color={colors.text} size={16} />
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
     </View>
   );
 }
@@ -433,6 +549,80 @@ const styles = StyleSheet.create({
   stat: {
     color: colors.textMuted,
     fontSize: 11,
+  },
+  interactions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+    paddingTop: spacing.xs,
+  },
+  interactionButton: {
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  interactionPressed: {
+    opacity: 0.7,
+  },
+  interactionLabel: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  likedLabel: {
+    color: colors.accent,
+  },
+  commentsSection: {
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  commentsHeading: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  commentText: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  commentAuthor: {
+    color: colors.text,
+    fontWeight: "700",
+  },
+  commentsHint: {
+    color: colors.textMuted,
+    fontSize: 11,
+  },
+  commentComposer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  commentInput: {
+    flex: 1,
+    minHeight: 42,
+    paddingHorizontal: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    backgroundColor: colors.background,
+    color: colors.text,
+    fontSize: 13,
+  },
+  sendComment: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 20,
+    backgroundColor: colors.accent,
+  },
+  sendCommentDisabled: {
+    opacity: 0.45,
   },
   emptyState: {
     alignItems: "center",

@@ -1,4 +1,10 @@
 {
-  "buildCommand": "npm run build:prototype",
-  "outputDirectory": "dist"
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
+  ]
 }

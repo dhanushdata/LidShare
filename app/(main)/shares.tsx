@@ -25,6 +25,8 @@ export default function SharesRoute() {
       }}
       emptyTitle="No active Shares"
       emptyDescription="New Shares from the community will appear here."
+      showsVerticalScrollIndicator={false}
+      enableInteractions
       intro={
         <View style={styles.expiryCard}>
           <View style={styles.expiryIcon}>

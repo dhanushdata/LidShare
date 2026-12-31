@@ -5,6 +5,7 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
+import { Syne_800ExtraBold } from "@expo-google-fonts/syne";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
@@ -22,6 +23,7 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
     Inter_800ExtraBold,
+    Syne_800ExtraBold,
   });
 
   if (fontError) throw fontError;

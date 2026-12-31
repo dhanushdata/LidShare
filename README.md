@@ -97,9 +97,11 @@ A root-level Expo application is being introduced for Android and responsive web
 
 The Expo app presents the product's three content formats across Home, Shares, Lids, and Long Lids, with a matching creation flow, search, profile, settings, notifications, and account screens. Home and Shares use prototype-backed data through typed service contracts and TanStack Query hooks; other feed surfaces use the local prototype fixtures. Authentication and media publishing are presentation-only until their services are connected. Start the development server with `npm start`, or use `npm run web` for the Expo web app and `npm run android` for Android.
 
+Lids use a swipeable, autoplaying short-video player; Long Lids have a separate long-form watch page with standard playback controls and an up-next list. Both player demos use sample clips and local interactions only; they do not use Django or real user content.
+
 Prototype-inspired feed fixtures are normalized into typed domain models and validated with Zod. Home Feed and Shares data are exposed through replaceable service contracts and TanStack Query hooks; mock likes and follows remain process-local, and Share expiry is calculated as 24 hours from creation.
 
-Vercel publishes the existing HTML dashboard from `frontend/` to preserve its current design. The deployment build copies the dashboard and its branding assets into `dist/` with `npm run build:prototype`. The Expo app remains available for continued native development.
+Vercel publishes the Expo Web app as a demo using `npm run build:web`, with Expo Router paths falling back to the single-page app entry. The existing HTML dashboard in `frontend/` remains in the repository as a reference and can still be built manually with `npm run build:prototype`. The Expo demo uses mock data, local-only interactions, sample media, and no production authentication or backend. Vercel hosts the web app; native Android and iOS builds use EAS.
 
 ## Backend
 

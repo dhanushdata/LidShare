@@ -19,6 +19,7 @@
     },
     "web": {
       "bundler": "metro",
+      "output": "single",
       "favicon": "./assets/branding/lidshare-icon.png"
     },
     "plugins": [
@@ -29,7 +30,8 @@
           "backgroundColor": "#050505"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

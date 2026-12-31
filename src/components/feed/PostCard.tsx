@@ -39,7 +39,7 @@ const artworkIcons: Record<Post["format"], LucideIcon> = {
 };
 
 const formatLabels: Record<Post["format"], string> = {
-  share: "24-HOUR SHARE",
+  share: "SHARE",
   lid: "LID",
   "long-lid": "LONG LID",
 };
@@ -372,7 +372,7 @@ function ShareBadge() {
           { opacity: pulse, transform: [{ scale: pulse }] },
         ]}
       />
-      <Text style={styles.shareBadgeText}>24-HOUR SHARE</Text>
+      <Text style={styles.shareBadgeText}>SHARE</Text>
     </LinearGradient>
   );
 }

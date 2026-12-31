@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { FeedScreen } from "@/components/feed/FeedScreen";
 import { mockHomeFeed, mockProfiles } from "@/mocks/content";
 import { colors, spacing } from "@/theme/tokens";
@@ -78,6 +78,44 @@ export default function ProfileRoute() {
             <View style={styles.statDivider} />
             <ProfileStat label="Share window" value="24h" />
           </View>
+          {isOwnProfile ? (
+            <View style={styles.profileActions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/upload")}
+                style={({ pressed }) => [
+                  styles.profileAction,
+                  styles.createAction,
+                  pressed && styles.actionPressed,
+                ]}
+              >
+                <MaterialIcons
+                  color={colors.background}
+                  name="add-circle-outline"
+                  size={19}
+                />
+                <Text style={[styles.profileActionText, styles.createActionText]}>
+                  Create
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/settings")}
+                style={({ pressed }) => [
+                  styles.profileAction,
+                  styles.settingsAction,
+                  pressed && styles.actionPressed,
+                ]}
+              >
+                <MaterialIcons
+                  color={colors.textSecondary}
+                  name="settings"
+                  size={18}
+                />
+                <Text style={styles.profileActionText}>Settings</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
       }
     />
@@ -199,5 +237,41 @@ const styles = StyleSheet.create({
     width: StyleSheet.hairlineWidth,
     height: 27,
     backgroundColor: colors.border,
+  },
+  profileActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  profileAction: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 12,
+  },
+  createAction: {
+    backgroundColor: colors.accent,
+  },
+  settingsAction: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  profileActionText: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  createActionText: {
+    color: colors.background,
+  },
+  actionPressed: {
+    opacity: 0.8,
   },
 });
